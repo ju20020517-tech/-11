@@ -5,304 +5,399 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>속초, 그해 여름</title>
 <style>
-:root{font-family:system-ui,sans-serif;color:#322b22;background:#202520;color-scheme:light}
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center}
-button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid #e7ac40;outline-offset:4px}
-.game{position:relative;width:100%;height:100dvh;overflow:hidden;background:#789099;isolation:isolate;touch-action:none}
-#world{width:100%;height:100%;display:block}
-.hud{position:absolute;inset:clamp(14px,3vw,34px) clamp(13px,3vw,38px) auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}.hud>*{pointer-events:auto}
-.date{margin:0;background:#fff3db;color:#362a22;padding:13px 17px 13px 23px;border:1px solid #ae9878;border-left:5px solid #b79d72;box-shadow:2px 4px 0 #271b214b,0 10px 30px #25160f35;transform:rotate(-1deg);font-weight:750;font-size:clamp(12px,2vw,23px)}
-.date small{display:block;margin-top:4px;padding-top:4px;border-top:1px solid #bda783;color:#765e46;font-size:.67em}
-.tools{display:grid;justify-items:center;gap:8px}
-.map{display:grid;place-items:center;position:relative;width:clamp(82px,14vw,156px);aspect-ratio:1;border:3px solid #e9e2ca;border-radius:50%;background:#4a7891;box-shadow:0 3px 0 #263741,0 8px 20px #231b236b;overflow:hidden;color:#fffaf0;text-shadow:0 1px 3px #1b2223}
-.map svg{position:absolute;inset:0;width:100%;height:100%}.map b{align-self:start;margin-top:4px;z-index:1;font-size:.8rem}.map span{align-self:end;z-index:1;font-weight:750;font-size:clamp(10px,1.4vw,14px);padding:2px 6px;margin-bottom:10px;border-radius:3px;background:#222a28ba}
-.paper{border:1px solid #d6ba8e;background:#fff2d8;border-radius:4px;font-weight:750;padding:8px 12px;box-shadow:0 3px 0 #34251f62}
-.bottom{position:absolute;inset:auto clamp(13px,3vw,38px) max(17px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none}.bottom>*{pointer-events:auto}
-.controls{background:#241f20b9;color:#fff4e3;padding:8px 11px;border-radius:4px;font-size:.78rem}
-.actions{display:grid;justify-items:end;gap:9px}.actions button{border:1px solid #eadac0;background:#241f20dd;color:#fff4e3;border-radius:5px;padding:10px 14px;font-weight:750;box-shadow:0 3px 10px #17141666}.actions button:disabled{opacity:.7;cursor:default}.actions kbd{color:#ffe5a0;margin-right:4px}
-.dpad{display:none;grid-template-columns:repeat(3,35px);gap:4px}.dpad button{border:1px solid #eee0c0aa;border-radius:5px;background:#282323cf;color:#fff4e3;min-height:35px;font-weight:800;touch-action:none}.dpad [data-key=up]{grid-column:2}.dpad [data-key=left]{grid-column:1}
-dialog{width:min(520px,calc(100% - 32px));max-height:75dvh;padding:23px 25px;border:1px solid #a78d68;border-radius:8px;background:#fff5de;color:#3b3226;box-shadow:0 8px 45px #24171088}dialog::backdrop{background:#25201754}dialog h2{margin:0 0 10px}dialog p,dialog ul{line-height:1.65}dialog li{margin:6px 0}dialog .paper{margin:5px 6px 5px 0}.dialog-footer{text-align:right}
-@media(pointer:coarse),(max-width:680px){.controls{display:none}.dpad{display:grid}.date{padding:8px 10px}.paper{padding:6px 9px}.actions button{padding:8px 10px;font-size:.84rem}}
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#fff4d6;background:#151e24}*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #f6bb53;outline-offset:3px}.game{position:relative;margin:auto;width:min(100vw,144dvh);height:min(100dvh,100vw / .95);overflow:hidden;background:#304854;touch-action:none}canvas{width:100%;height:100%;object-fit:fill;image-rendering:pixelated;display:block}.top,.bottom{position:absolute;inset:16px 17px auto;display:flex;justify-content:space-between;gap:9px;pointer-events:none}.bottom{inset:auto 17px max(14px,env(safe-area-inset-bottom));align-items:end}.top>*,.bottom>*{pointer-events:auto}.note{margin:0;background:#263737eb;color:#fff0c9;border-left:4px solid #dba052;padding:9px 13px;box-shadow:3px 3px #141a1b8a;font-weight:800}.note small{display:block;color:#efcca0;font-weight:500}.menu{display:flex;gap:5px;align-items:start}.menu button,.action,.pad button{background:#293937ed;color:#fff3d3;padding:8px 12px;border:1px solid #c7b78e;border-radius:3px;box-shadow:2px 2px #121a1b85}.action{background:#6b4428ed}.hint{font-size:.8rem;background:#202a2bd9;padding:6px 8px}.pad{display:none;grid-template-columns:repeat(3,40px);gap:4px}.pad button{padding:7px}.pad [data-dir=up]{grid-column:2}.pad [data-dir=left]{grid-column:1}.label{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);margin:0;font-weight:800;font-size:.82rem;color:#fff0c8;text-shadow:1px 2px 2px #182024;pointer-events:none;white-space:nowrap}dialog{width:min(480px,calc(100% - 24px));border:2px solid #ad8854;background:#fff1ce;color:#33291d;border-radius:4px;padding:20px;box-shadow:6px 7px #272624a0}dialog::backdrop{background:#10182070}dialog h2{margin:0 0 8px;font-size:1.2rem}dialog p,dialog li{line-height:1.65}dialog button{background:#e8d6a9;color:#322718;border:1px solid #a48b65;border-radius:3px;padding:7px 11px;margin:3px 4px 0 0}dialog form{text-align:right}.map-list{list-style:none;padding:0}.map-list li{padding:5px 0;border-bottom:1px solid #cfb990}@media(pointer:coarse),(max-width:650px){.pad{display:grid}.hint{display:none}.top,.bottom{left:9px;right:9px}.note{font-size:.82rem}.menu button,.action{padding:7px;font-size:.8rem}.label{bottom:58px}}
 </style>
 </head>
 <body>
 <main class="game" aria-label="속초, 그해 여름">
-<canvas id="world" aria-hidden="true"></canvas>
-<div class="hud">
-  <p class="date">2015년 8월 6일 (목)<small id="clock"></small></p>
-  <div class="tools">
-    <button class="map" id="map" aria-label="청호동과 청초호 지도 열기">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <path fill="#8b9970" d="M0 0h35l9 19-9 19 19 17 27-7 19 5v47H0Z"/>
-        <path fill="#71805f" d="M0 7l31 12-9 41 14 40H0Z"/>
-        <path fill="none" stroke="#e6d7ae" stroke-width="3" d="M8 34l27 3 20 21 28-8 17 8M28 0l1 36-6 31 14 33M0 78l23-11 27 9 36-17 14 2M55 58l-5 18 13 24"/>
-        <circle id="map-pin" r="5" fill="#d65d4b" stroke="#fff4d6" stroke-width="2"/>
-      </svg>
-      <b>N</b><span id="place"></span>
-    </button>
-    <button class="paper" id="journal">방학 일기</button>
-  </div>
-</div>
-<div class="bottom">
-  <div class="controls">방향키 / WASD 이동 · E 조사 · J 일기</div>
-  <div class="dpad" aria-label="이동">
-    <button type="button" data-key="up" aria-label="앞으로">▲</button>
-    <button type="button" data-key="left" aria-label="왼쪽">◀</button>
-    <button type="button" data-key="down" aria-label="뒤로">▼</button>
-    <button type="button" data-key="right" aria-label="오른쪽">▶</button>
-  </div>
-  <div class="actions"><button id="interact"></button></div>
-</div>
-<dialog id="panel" aria-labelledby="panel-title">
-  <h2 id="panel-title"></h2><div id="panel-body"></div>
-  <form method="dialog" class="dialog-footer"><button class="paper">닫기</button></form>
-</dialog>
+<canvas id="world" width="384" height="256" aria-label="저해상도 3D 속초 마을"></canvas>
+<header class="top"><p class="note"><span id="date"></span><small id="where"></small></p><div class="menu"><button id="map">산책 지도</button><button id="journal">방학 일기</button></div></header>
+<p id="label" class="label"></p>
+<footer class="bottom">
+  <span class="hint">방향키 / WASD 이동 · E 대화·조사 · J 일기</span>
+  <div class="pad" aria-label="이동"><button data-dir="up" aria-label="위">▲</button><button data-dir="left" aria-label="왼쪽">◀</button><button data-dir="down" aria-label="아래">▼</button><button data-dir="right" aria-label="오른쪽">▶</button></div>
+  <button class="action" id="action">E · 조사</button>
+</footer>
+<dialog id="dialog"><h2 id="title"></h2><div id="body"></div><form method="dialog"><button>닫기</button></form></dialog>
 </main>
 <script>
 const $ = id => document.getElementById(id);
 const canvas = $('world');
-const ctx = canvas.getContext('2d');
-const panel = $('panel');
-const scenes = {
-  alley: {
-    name:'청호동', pin:[29,38], limits:[-.215,.19], hotspot:[
-      {x:-.115,y:.39,id:'boat',npc:true,label:'골목 아주머니와 대화',title:'갯배 타는 곳',text:'“저 아래 골목 끝으로 가면 갯배가 있어. 바람 한 번 쐬고 와. 돌아올 땐 언니 줄 아이스께끼도 잊지 말고.”'},
-      {x:.125,y:.29,id:'flowers',label:'돌담의 수국 조사',title:'돌담의 수국',text:'파란 지붕 아래 수국이 그늘에 숨었다. 담장에 손을 대니 한낮의 온기가 남아 있었다.'},
-    ],
-  },
-  lake: {
-    name:'청초호',pin:[55,59],limits:[-.2,.16],hotspot:[
-      {x:-.115,y:.4,id:'bench',label:'나무 벤치 조사',title:'그늘 한 칸',text:'벤치에 앉으니 나뭇잎 그림자가 무릎 위에서 흔들렸다. 저 멀리 갈매기가 낮게 날았다.'},
-      {x:.115,y:.31,id:'bridge',label:'호수 건너편 바라보기',title:'물 위의 빨간 다리',text:'빨간 다리 아래에 얇은 물결이 번졌다. 물소리를 듣다가 일기장에 다리를 그렸다.'},
-    ],
-  },
+const gl = canvas.getContext('webgl',{antialias:false,alpha:false});
+const dialog = $('dialog');
+const keys = new Map(Object.entries({arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}));
+const held = new Set();
+const storage = 'sokcho-3d-summer-v1';
+const places = {
+ home:{name:'교동 우리 집',sky:[.48,.66,.77],ground:'#a69477',camera:[4,5,-9],visit:'아침마다 베란다에서 설악산이 보였다.',spot:[-2,4],person:'언니',title:'베란다의 바람',story:'“산책 갈 거면 모자 챙겨. 해 지기 전에 와서 수박 먹자.”',links:{front:'alley'}},
+ alley:{name:'청호동 골목',sky:[.44,.66,.83],ground:'#8c8581',camera:[.5,5,-9],visit:'돌담을 따라 내려가니 파란 지붕 너머로 바다가 나타났다.',spot:[-2.65,5.4],person:'골목 아주머니',title:'갯배 이야기',story:'“저 아래서 갯배를 탈 수 있어. 바람이 잠잠할 땐 물에 산 그림자가 비친단다.”',links:{back:'home',front:'lake',right:'school'}},
+ lake:{name:'청초호 산책로',sky:[.46,.68,.84],ground:'#ac856d',camera:[-4,5,-9],visit:'난간에 기대어 청초호에 비친 산을 바라봤다.',spot:[1.9,6.6],title:'빨간 다리',story:'물 위로 햇빛이 잘게 부서졌다. 빨간 다리 아래로 작은 배가 지나갔다.',links:{back:'alley'}},
+ school:{name:'학교 운동장',sky:[.5,.7,.84],ground:'#b49870',camera:[4,6,-10],visit:'운동장의 모래 위에 발자국을 남겼다.',spot:[-2.8,6.8],person:'친구 지연',title:'등나무 그늘',story:'“여기 앉아. 매점에서 산 소다맛 얼음과자, 반씩 먹자.”',links:{left:'alley'}},
 };
-const moves = {arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
-const keySet = new Set();
-const saveKey = 'sokcho-walk-2015-v1';
-let zone = 'alley', entries = [];
+const fresh = () => ({day:1,area:'home',minutes:9*60,entries:[],night:false,finished:false});
+let state = fresh();
 try {
-  const saved = JSON.parse(localStorage.getItem(saveKey));
-  if (saved && Object.hasOwn(scenes,saved.zone)) zone = saved.zone;
-  if (Array.isArray(saved?.entries)) entries = [...new Set(saved.entries)].filter(id => Object.values(scenes).some(scene => scene.hotspot.some(spot => spot.id === id)));
+ const saved=JSON.parse(localStorage.getItem(storage));
+ if(saved && Object.hasOwn(places,saved.area) && Number.isInteger(saved.day) && saved.day>=1 && saved.day<=3 && Number.isFinite(saved.minutes) && Array.isArray(saved.entries)) state=saved;
 } catch {}
-const player = {x:0,y:.69,target:null,step:0};
-let previous = 0;
-for (const [id, scene] of Object.entries(scenes)) {
-  scene.background = new Image();
-  scene.background.src = 'art/' + id + '.webp';
+const player={x:0,z:2.4,angle:0,walk:0};
+let cameraBasis, elapsed=0, last=0, active=false, marker='';
+const save=()=>{try{localStorage.setItem(storage,JSON.stringify(state));}catch{}};
+const place=()=>places[state.area];
+function record(id,title,story){
+ if(state.entries.some(item=>item.day===state.day && item.id===id)) return false;
+ state.entries.push({day:state.day,id,title,story});save();return true;
 }
-
-function save() {
-  try { localStorage.setItem(saveKey,JSON.stringify({zone,entries})); } catch {}
+function timeText(){
+ const h=Math.floor(state.minutes/60);return (h<12?'오전 ':'오후 ')+(h%12||12)+':'+String(state.minutes%60).padStart(2,'0');
 }
-function ui() {
-  const scene = scenes[zone];
-  $('place').textContent = scene.name;
-  $('map-pin').setAttribute('cx',scene.pin[0]);
-  $('map-pin').setAttribute('cy',scene.pin[1]);
-  $('clock').textContent = '오후 1:' + String(24 + entries.length*5).padStart(2,'0') + ' · ' + scene.name;
+function update(){
+ $('date').textContent='2015년 8월 '+(5+state.day)+'일 ('+['목','금','토'][state.day-1]+')';
+ $('where').textContent=timeText()+' · '+place().name;
 }
-function openPanel(title) {
-  keySet.clear();
-  player.target = null;
-  $('panel-title').textContent = title;
-  $('panel-body').replaceChildren();
-  panel.showModal();
-  return $('panel-body');
+function open(title){
+ held.clear(); $('title').textContent=title; $('body').replaceChildren();
+ if(!dialog.open) dialog.showModal();
+ return $('body');
 }
-function paragraph(target,text) {
-  const p = document.createElement('p');
-  p.textContent = text;
-  target.append(p);
+const add=(target,tag,content)=>{const el=document.createElement(tag);el.textContent=content;target.append(el);return el};
+function journal(){
+ const body=open('방학 일기');
+ if(!state.entries.length){add(body,'p','아직 빈 페이지다. 오늘 처음 만난 풍경을 적어 보자.');return;}
+ const list=add(body,'ul','');
+ for(const item of state.entries) add(list,'li','8월 '+(item.day+5)+'일 · '+item.title+' — '+item.story);
 }
-function journal() {
-  const body = openPanel('8월 6일 방학 일기');
-  if (!entries.length) {
-    paragraph(body,'아직 빈 페이지다. 골목을 걷다가 처음 만난 것을 적어 보자.');
-    return;
+function map(){
+ const body=open('속초 산책 지도');
+ const list=add(body,'ul','');list.className='map-list';
+ for(const [id,area] of Object.entries(places)) add(list,'li',(id===state.area?'● ':'○ ')+area.name);
+ const exits=Object.entries(place().links).map(([side,id])=>({front:'안쪽 길',back:'입구 쪽',right:'오른쪽 길',left:'왼쪽 길'}[side]+' · '+places[id].name));
+ add(body,'p',exits.join(' / '));
+}
+$('journal').onclick=journal;$('map').onclick=map;
+function enter(id,side){
+ state.area=id;
+ player.x=side==='right'?-3:side==='left'?3:0;
+ player.z=side==='front'?2:side==='back'?13:5.5;
+ if(id!=='home'){state.minutes=Math.min(18*60,state.minutes+20);record('visit-'+id,place().name,place().visit);}
+ save();update();
+}
+function evening(){
+ Object.assign(state,{area:'home',night:true,minutes:18*60});player.x=0;player.z=2.4;save();update();
+ const body=open('저녁 상 앞에서');
+ const today=state.entries.filter(item=>item.day===state.day);
+ add(body,'p',today.length?'수박을 먹고 오늘 만난 속초를 일기장에 옮겼다.':'수박을 먹고 베란다에 앉아 저녁 바람을 쐬었다.');
+ for(const item of today) add(body,'p',item.title+' · '+item.story);
+ add(body,'button',state.day===3?'방학 일기 덮기':'다음 날 아침').onclick=()=>{
+  if(state.day===3){state.finished=true;save();ending();return;}
+  state.day++;state.night=false;state.minutes=9*60;elapsed=0;save();update();dialog.close();
+ };
+}
+function ending(){
+ const body=open('속초, 그해 여름');
+ add(body,'p','일기장에 추억 '+state.entries.length+'개가 남았다. 책상 서랍에 넣어 두었다가 겨울에 한 번 더 꺼내 보기로 했다.');
+ add(body,'button','일기 다시 보기').onclick=journal;
+ add(body,'button','새 방학 시작').onclick=()=>{state=fresh();elapsed=0;save();update();dialog.close();};
+}
+function near(){return Math.hypot(player.x-place().spot[0],player.z-place().spot[1])<1.65;}
+function interact(){
+ if(dialog.open)return;
+ if(state.finished){ending();return;}
+ if(state.night){evening();return;}
+ if(!near()){add(open('주변 둘러보기'),'p',state.area==='home'?'마당 안쪽 길로 나가면 청호동 골목으로 이어진다. 언니에게 다가가 말을 걸 수도 있다.':'말풍선이나 반짝이는 표시에 가까이 다가가서 조사해 보자. 장소마다 나가는 길은 지도에 적혀 있다.');return;}
+ const area=place();
+ const body=open(area.person||area.title);
+ add(body,'p',area.story);
+ if(record('event-'+state.area,area.title,area.story)){
+  state.minutes=Math.min(18*60,state.minutes+105);save();update();
+  add(body,'p','방학 일기에 적었다.');
+ }
+ if(state.area==='lake') add(body,'button','낚싯대 던지기').onclick=fishing;
+ if(state.area==='school') add(body,'button','매미 허물 찾기').onclick=()=>{
+  const found=record('cicada','매미 허물','등나무 기둥 뒤에서 매미 허물을 주웠다.');
+  add(open('등나무 기둥'),'p',found?'빈 매미 허물을 찾아 일기장에 그렸다.':'아까 찾은 매미 허물 자리가 비어 있다.');
+ };
+ if(state.area==='home' && state.minutes>=15*60) add(body,'button','오늘 마치기').onclick=evening;
+}
+function fishing(){
+ const body=open('청초호 낚시');
+ const status=add(body,'p','찌가 가라앉는 순간 낚싯대를 들어 올려 봐.');
+ const reel=add(body,'button','낚싯대 들어 올리기');
+ const start=performance.now();
+ const bite=1400+Math.random()*1000;
+ const timer=setTimeout(()=>{status.textContent='찌가 쑥 들어갔다!';},bite);
+ dialog.addEventListener('close',()=>clearTimeout(timer),{once:true});
+ reel.onclick=()=>{
+  const elapsed=performance.now()-start;
+  clearTimeout(timer);reel.disabled=true;
+  if(elapsed>=bite && elapsed<bite+1000){
+   record('fishing','호숫가 낚시','작은 물고기 한 마리를 잡고 호수에 돌려보냈다.');
+   status.textContent='작은 물고기를 잡았다. 다시 호수로 돌려보내고 일기에 적었다.';
+  }else{
+   status.textContent='찌가 흔들리더니 물고기가 달아났다.';
+   add(body,'button','다시 던지기').onclick=fishing;
   }
-  const list = document.createElement('ul');
-  const spots = Object.values(scenes).flatMap(scene => scene.hotspot);
-  for (const id of entries) {
-    const spot = spots.find(item => item.id === id);
-    const line = document.createElement('li');
-    line.textContent = spot.title + ' · ' + spot.text;
-    list.append(line);
-  }
-  body.append(list);
+ };
 }
-function travel(id) {
-  zone = id;
-  player.x = 0;
-  player.y = .69;
-  player.target = null;
-  panel.close();
-  save();
-  ui();
-}
-$('map').onclick = () => {
-  const body = openPanel('속초 산책 지도');
-  for (const [id, scene] of Object.entries(scenes)) {
-    const button = document.createElement('button');
-    button.className = 'paper';
-    button.textContent = id === zone ? scene.name + ' · 현재 위치' : scene.name + '으로 가기';
-    button.disabled = id === zone;
-    button.onclick = () => travel(id);
-    body.append(button);
-  }
-};
-$('journal').onclick = journal;
-
-function nearby() {
-  return scenes[zone].hotspot.find(spot => Math.hypot(player.x-spot.x,player.y-spot.y) < .135);
-}
-function interact() {
-  if (panel.open) return;
-  const spot = nearby();
-  if (!spot) {
-    const nearest = scenes[zone].hotspot.reduce((a,b) => Math.hypot(a.x-player.x,a.y-player.y) < Math.hypot(b.x-player.x,b.y-player.y) ? a : b);
-    player.target = nearest;
-    return;
-  }
-  const body = openPanel(spot.title);
-  paragraph(body,spot.text);
-  if (!entries.includes(spot.id)) {
-    entries.push(spot.id);
-    save();
-    ui();
-    paragraph(body,'방학 일기에 기록했다.');
-  }
-}
-$('interact').onclick = interact;
-
-addEventListener('keydown',event => {
-  if (panel.open || event.altKey || event.ctrlKey || event.metaKey) return;
-  const key = event.key.toLowerCase();
-  if (moves[key]) {
-    event.preventDefault();
-    player.target = null;
-    keySet.add(moves[key]);
-  } else if (!event.repeat && key === 'e') interact();
-  else if (!event.repeat && key === 'j') journal();
+$('action').onclick=interact;
+addEventListener('keydown',event=>{
+ if(dialog.open||event.ctrlKey||event.metaKey||event.altKey)return;
+ const key=event.key.toLowerCase();
+ if(keys.has(key)){event.preventDefault();held.add(key);}
+ else if(!event.repeat && key==='e')interact();
+ else if(!event.repeat && key==='j')journal();
+ else if(!event.repeat && key==='m')map();
 });
-addEventListener('keyup',event => keySet.delete(moves[event.key.toLowerCase()]));
-addEventListener('blur',() => keySet.clear());
-for (const button of document.querySelectorAll('[data-key]')) {
-  button.onpointerdown = event => {
-    button.setPointerCapture(event.pointerId);
-    player.target = null;
-    keySet.add(button.dataset.key);
-  };
-  button.onlostpointercapture = () => keySet.delete(button.dataset.key);
-  button.onpointerup = button.onpointercancel = button.onlostpointercapture;
+addEventListener('keyup',event=>held.delete(event.key.toLowerCase()));
+addEventListener('blur',()=>held.clear());
+for(const button of document.querySelectorAll('[data-dir]')){
+ button.onpointerdown=event=>{button.setPointerCapture(event.pointerId);held.add(button.dataset.dir);};
+ button.onlostpointercapture=()=>held.delete(button.dataset.dir);
+ button.onpointerup=button.onpointercancel=button.onlostpointercapture;
 }
-
-function metrics() {
-  const w = canvas.clientWidth;
-  const h = canvas.clientHeight;
-  const scale = Math.max(w/1.5,h);
-  return {w,h,bw:scale*1.5,bh:scale,left:(w-scale*1.5)/2,top:(h-scale)/2};
+const bounds={left:-4.2,right:4.2,back:.4,front:14.8};
+function move(dt){
+ const dirs=new Set([...held].map(key=>keys.get(key)||key));
+ const horizontal=+dirs.has('right')-dirs.has('left');
+ const vertical=+dirs.has('up')-dirs.has('down');
+ if(!horizontal&&!vertical){player.walk=0;return;}
+ const {right,forward}=cameraBasis;
+ const dx=horizontal*right[0]+vertical*forward[0],dz=horizontal*right[2]+vertical*forward[2];
+ const length=Math.hypot(dx,dz);
+ const x=player.x+dt*dx/length*3.9,z=player.z+dt*dz/length*3.9;
+ const edge=z>bounds.front?'front':z<bounds.back?'back':x>bounds.right?'right':x<bounds.left?'left':'';
+ const next=place().links[edge];
+ if(next){enter(next,edge);return;}
+ player.x=Math.min(bounds.right,Math.max(bounds.left,x));
+ player.z=Math.min(bounds.front,Math.max(bounds.back,z));
+ player.angle=Math.atan2(dx,dz);player.walk+=dt*11;
 }
-function point(x,y,m) {
-  return [m.left + m.bw*(x+.54), m.top + m.bh*(.42+y*.555)];
+const hex=color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255);
+let points=[];
+function quad(a,b,c,d,color,material=0){
+ const rgb=hex(color);
+ for(const v of [a,b,c,a,c,d]) points.push(...v,...rgb,material);
 }
-canvas.addEventListener('pointerdown',event => {
-  if (panel.open) return;
-  const bounds = canvas.getBoundingClientRect();
-  const m = metrics();
-  const y = (event.clientY-bounds.top-m.top)/m.bh;
-  if (y < .48) return;
-  player.target = {x:(event.clientX-bounds.left-m.left)/m.bw-.54,y:(y-.42)/.555};
-});
-
-function sprite(x,y,scale,step,npc) {
-  ctx.save();
-  ctx.translate(Math.round(x),Math.round(y));
-  ctx.fillStyle = '#241c275d';
-  ctx.beginPath();
-  ctx.ellipse(0,-2,13*scale,4*scale,0,0,Math.PI*2);
-  ctx.fill();
-  ctx.scale(scale,scale);
-  const fill = (x,y,w,h,color) => { ctx.fillStyle=color;ctx.fillRect(x,y,w,h); };
-  const stride = Math.round(Math.sin(step)*2);
-  fill(-6,-13+stride,5,9,'#c59370');fill(2,-13-stride,5,9,'#b98465');
-  fill(-6,-6+stride,5,4,'#e9e3d1');fill(2,-6-stride,5,4,'#d4d5d0');
-  fill(-7,-3+stride,7,3,'#334255');fill(2,-3-stride,7,3,'#334255');
-  fill(-7,-22,14,10,npc?'#635172':'#34435e');
-  fill(-5,-20,2,7,npc?'#857096':'#455978');
-  fill(-8,-33,16,13,npc?'#a37b99':'#e8e0cc');
-  fill(-5,-32,11,3,npc?'#c09aaf':'#faf0dc');
-  fill(-11,-30,4,6,npc?'#a37b99':'#e8e0cc');fill(7,-30,4,6,npc?'#a37b99':'#ded7c5');
-  fill(-10,-25,3,8,'#c89472');fill(8,-25,3,8,'#b98668');
-  fill(-3,-36,6,6,'#bd8c70');fill(-8,-47,16,11,'#d7a181');
-  fill(-9,-48,18,10,npc?'#695c57':'#382d26');fill(-7,-52,14,6,npc?'#82736b':'#4e3a2b');
-  fill(-10,-45,4,8,npc?'#695c57':'#382d26');fill(6,-46,4,9,npc?'#5e5552':'#352b25');
-  fill(-4,-50,8,2,npc?'#93857c':'#604839');
-  if (!npc) {
-    ctx.strokeStyle='#a37b52';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(7,-32);ctx.lineTo(-6,-17);ctx.stroke();
-    fill(-10,-22,9,8,'#b08c5c');fill(-9,-21,7,3,'#d2ad77');fill(-6,-18,2,2,'#806749');
-  } else {
-    fill(5,-58,14,8,'#fff2d5');fill(8,-51,3,3,'#fff2d5');
-    for(let i=0;i<3;i++) fill(8+i*3,-55,1,2,'#54453a');
-  }
-  ctx.restore();
+function box(x,y,z,w,h,d,colors,material=0,angle=0){
+ const p=(a,b,c)=>[x+a*Math.cos(angle)+c*Math.sin(angle),y+b,z-a*Math.sin(angle)+c*Math.cos(angle)];
+ const a=p(-w/2,0,-d/2),b=p(w/2,0,-d/2),c=p(w/2,0,d/2),e=p(-w/2,0,d/2);
+ const f=p(-w/2,h,-d/2),g=p(w/2,h,-d/2),i=p(w/2,h,d/2),j=p(-w/2,h,d/2);
+ const [front,side=front,top=front]=colors;
+ quad(a,b,g,f,front,material);quad(b,c,i,g,side,material);quad(c,e,j,i,front,material);quad(e,a,f,j,side,material);quad(f,g,i,j,top,material);
 }
-function animate(now) {
-  const dt = Math.min((now-previous)/1000,.04);
-  previous = now;
-  const scene = scenes[zone];
-  const m = metrics();
-  const pixel = Math.min(devicePixelRatio||1,2);
-  if (canvas.width !== Math.round(m.w*pixel) || canvas.height !== Math.round(m.h*pixel)) {
-    canvas.width = Math.round(m.w*pixel);
-    canvas.height = Math.round(m.h*pixel);
-  }
-  ctx.setTransform(pixel,0,0,pixel,0,0);
-  ctx.fillStyle='#728b9a';
-  ctx.fillRect(0,0,m.w,m.h);
-  if (scene.background.complete && scene.background.naturalWidth) ctx.drawImage(scene.background,m.left,m.top,m.bw,m.bh);
-
-  const target = player.target;
-  let dx = Number(keySet.has('right')) - Number(keySet.has('left'));
-  let dy = Number(keySet.has('down')) - Number(keySet.has('up'));
-  if (target) {
-    const tx = Math.max(scene.limits[0],Math.min(scene.limits[1],target.x));
-    const ty = Math.max(.23,Math.min(.83,target.y));
-    dx = tx-player.x;
-    dy = ty-player.y;
-    if (Math.hypot(dx,dy)<.009) { player.target=null;dx=0;dy=0; }
-  }
-  const length = Math.hypot(dx,dy);
-  if (!panel.open && length) {
-    player.x = Math.max(scene.limits[0],Math.min(scene.limits[1],player.x + dx/length*dt*.16));
-    player.y = Math.max(.23,Math.min(.83,player.y + dy/length*dt*.43));
-    player.step += dt*16;
-  } else player.step = 0;
-
-  const actors = [...scene.hotspot,player].sort((a,b) => a.y-b.y);
-  for (const actor of actors) {
-    const [x,y] = point(actor.x,actor.y,m);
-    const size = m.bh*(.001+.0016*actor.y);
-    if (actor === player || actor.npc) sprite(x,y,size,actor.step||0,actor.npc);
-    else {
-      ctx.fillStyle='#fff0c8';
-      ctx.beginPath();ctx.arc(x,y-10,4+Math.sin(now/320),0,Math.PI*2);ctx.fill();
-    }
-  }
-  const spot = nearby();
-  const action = $('interact');
-  const label = spot ? spot.label : '가까운 곳으로 걷기';
-  if (action.dataset.label !== label) {
-    action.dataset.label = label;
-    action.innerHTML = '<kbd>E</kbd> ';
-    action.append(label);
-  }
-  requestAnimationFrame(animate);
+function floor(x,z,w,d,color,y=0,material=1){quad([x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],color,material);}
+function house(x,z,w,h,d,wall,roof){
+ box(x,0,z,w,h,d,[wall,'#827970','#dbc09d'],2);
+ const a=[x-w/2-.28,h,z-d/2-.25],b=[x+w/2+.28,h,z-d/2-.25],c=[x+w/2+.28,h,z+d/2+.25],e=[x-w/2-.28,h,z+d/2+.25];
+ const f=[x,h+1.05,z-d/2-.25],g=[x,h+1.05,z+d/2+.25];
+ quad(a,b,f,f,'#726760',2);quad(e,c,g,g,'#726760',2);quad(a,e,g,f,roof,3);quad(b,c,g,f,roof,3);
+ for(let offset=-w*.32;offset<w*.45;offset+=1.12)box(x+offset,h*.52,z-d/2-.018,.64,.65,.03,['#3d5965','#4d5e60','#c9b28e']);
+ box(x+.34,0,z-d/2-.035,.59,1.42,.045,['#685042']);
 }
-ui();
-requestAnimationFrame(animate);
+function tree(x,z,s=1){
+ box(x,0,z,.31*s,2.6*s,.34*s,['#674d37','#453d2b','#887350'],2,.3);
+ for(const [dx,dy,dz,sx,sy,sz,c] of [[0,2.1,0,2.1,1.15,1.9,'#47643c'],[-.62,2.7,.23,1.45,1,1.36,'#5c793d'],[.65,2.55,-.19,1.47,1.1,1.49,'#546c3d'],[.15,3.35,0,1.46,.73,1.42,'#82964e']])
+ box(x+dx*s,dy*s,z+dz*s,sx*s,sy*s,sz*s,[c,'#425c39',c],4,.27);
+}
+function hydrangea(x,z){
+ box(x,0,z,.95,.29,.75,['#695f57','#524e4b','#a79882'],2);
+ for(let i=0;i<7;i++)box(x+Math.sin(i*2)*.41,.25+(i%3)*.1,z+Math.cos(i*2)*.29,.31,.25,.29,[['#aa89b7','#8c71a5','#c3a8cc'][i%3],'#66774e','#b9a0d0'],4,.2*i);
+}
+function rail(x,start,end,color){
+ for(let z=start;z<=end;z+=1.3)box(x,0,z,.13,1,.13,[color,'#665b53','#dad1a9'],2);
+ for(const y of [.44,.88])box(x,y,(start+end)/2,.1,.075,end-start,[color]);
+}
+function scenery(){
+ const id=state.area;
+ floor(0,-4,105,50,'#777f59',-.07);
+ floor(0,8,13,26,place().ground);
+ floor(0,35,110,40,'#527e98',-.31,5);
+ for(let i=0;i<17;i++){
+  const x=(i-8)*4.4;const h=2+(i*19%9)*.4;
+  const z=35+i%3;
+  box(x,-.28,z,2.3,h,2.2,[i%2?'#bcb7ad':'#9eaca9','#808d8b','#d5cab0'],2);
+  for(let y=.4;y<h-.45;y+=.62)for(const offset of [-.67,0,.67])box(x+offset,y,z-1.115,.29,.3,.028,['#607888']);
+ }
+ for(let i=0;i<10;i++){
+  const x=(i-4.5)*13,z=66+i%3*3,h=8+i*7%14;
+  const a=[x-15,-.5,z],b=[x+12,-.5,z+4],c=[x+(i%4-2)*2,h,z+3],d=[x+3,-.5,z-12];
+  quad(a,d,c,c,'#526b72');quad(d,b,c,c,'#395762');quad(a,b,c,c,'#657b78');
+ }
+ if(id==='alley'||id==='home'){
+  floor(0,7.5,7.8,18,'#817c7b',.015);
+  for(const side of [-1,1]){
+   for(let i=0;i<4;i++){
+    const z=1.9+i*4.1;
+    house(side*(5.65+i*.2),z,3.55,2.65+(i%2)*.55,3.25,side===1?'#c1aa91':'#c0b3a5',i%2?'#954e40':'#415c79');
+    box(side*4.15,0,z,.47,.52,3.4,['#9a8e7e','#756d67','#c6bba5'],2);
+    if(i%2===0)hydrangea(side*3.76,z+.85);
+   }
+  }
+  for(const z of [2,8,13]){box(3.68,0,z,.18,5,.18,['#786e60','#55524c','#bbae85'],2);box(3.68,4.45,z,1.02,.11,.12,['#5e584e']);}
+  tree(-5,-.2,1.4);tree(6,8,1.2);
+  for(const x of [3.34,3.68,4.02])for(const z of [2,8]){
+   const line=(a,b,yA,yB)=>quad([x,yA,a],[x,yB,b],[x,yB+.018,b],[x,yA+.018,a],'#494c4a');
+   line(z,z+3,4.52,4.34);line(z+3,z+6,4.34,4.52);
+  }
+  for(const z of [2,6,10,14]){floor(-3.28,z,.23,3.8,'#b3a69a',.024);floor(3.28,z,.23,3.8,'#b3a69a',.024);}
+  if(id==='home'){tree(-4.5,8);box(-3,0,4,1,.42,1.5,['#93654c','#6e4938','#c99466'],2);}
+ }
+ if(id==='lake'){
+  floor(-.3,8,6.5,20,'#ae8874',.03,6);
+  floor(7,8,8.5,20,'#4c7999',.02,5);
+  rail(3,0,15.6,'#6e8c9e');
+  for(const z of [1,5.5,10,14]){tree(-4.5,z,1.2);hydrangea(-3.7,z+.9);}
+  box(1.95,0,6.8,.64,.48,1.55,['#7d553d','#634b34','#aa7852'],3);
+  for(let i=0;i<9;i++){
+   const x=i*1.24-1.2,h=1.05+Math.sin(i/8*Math.PI)*2.2;
+   box(x,0,24,.16,h,.17,['#9f554d']);
+   if(i<8){const next=1.05+Math.sin((i+1)/8*Math.PI)*2.2;quad([x,h-.21,24],[x+1.24,next-.21,24],[x+1.24,next,24],[x,h,24],'#ac584a');}
+  }
+  box(3.5,.9,24,10.6,.2,.9,['#ad5e50']);
+ }
+ if(id==='school'){
+  floor(0,8,11,18,'#bba181',.03);
+  box(0,0,18,15,5,3,['#b88570','#80695d','#cfb499'],2);
+  for(let row=0;row<3;row++)for(let i=0;i<13;i++)box(-6.4+i*1.05,.7+row*1.4,16.47,.81,.76,.06,['#547187','#526278','#a5bac1']);
+  for(const z of [3,7,11]){tree(-5,z);hydrangea(-4.3,z);}
+  for(const x of [-1.1,1.1])box(x,0,11,.1,1.25,.1,['#e6dbc5']);
+  box(0,1.25,11,2.3,.1,.1,['#e6dbc5']);
+  for(let j=0;j<8;j++)box(-4,1.8,j*.6+4,.35,.29,.44,['#a485af','#756583','#c6a4bf'],4);
+  for(const z of [4,8.5])box(-4.04,0,z,.17,1.9,.17,['#635050']);
+ }
+}
+function avatar(x,z,angle,walk,npc=false){
+ const f=(dx,y,dz,w,h,d,colors)=>box(x+dx*Math.cos(angle)+dz*Math.sin(angle),y,z-dx*Math.sin(angle)+dz*Math.cos(angle),w,h,d,colors,0,angle);
+ const swing=Math.sin(walk)*.13;
+ floor(x,z,.72,.37,'#5e5a57',.047);
+ for(const side of [-1,1]){
+  f(side*.105,.09,side*swing,.145,.31,.15,['#b98061','#98694f','#ddaa83']);
+  f(side*.105,.022,side*swing+.035,.17,.11,.24,['#424c64','#30384c','#d6cabb']);
+  f(side*.262,.45,-side*swing,.12,.27,.13,['#c58f6f','#9e7059','#e0ab82']);
+ }
+ f(0,.31,0,.36,.19,.23,npc?['#6b5575','#584561']:['#42536e','#354258']);
+ f(0,.49,0,.42,.29,.23,npc?['#b0869d','#875b75','#c798ae']:['#e3d9c3','#bcb39f','#f4e8ce']);
+ f(0,.78,0,.36,.32,.33,['#be8a63','#a57656','#d9a781']);
+ f(0,.9,-.028,.43,.25,.39,npc?['#69635e','#4f4b48','#807973']:['#4b3729','#372a23','#644738']);
+ if(!npc) f(-.135,.4,-.16,.22,.18,.105,['#a48a62','#7c664b','#d7b987']);
+}
+const normalize=v=>{const n=Math.hypot(...v);return v.map(c=>c/n);};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function camera(){
+ const second=player.z>8;
+ const eye=second?[-place().camera[0]*.72,4.7,-.8]:place().camera;
+ const target=[0,.7,second?12:7.3];
+ const forward=normalize(target.map((v,i)=>v-eye[i]));
+ const right=normalize(cross([0,1,0],forward));
+ return {eye,forward,right,up:cross(forward,right)};
+}
+function initRenderer(){
+ const shader=(type,code)=>{
+  const result=gl.createShader(type);gl.shaderSource(result,code);gl.compileShader(result);
+  if(!gl.getShaderParameter(result,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(result));
+  return result;
+ };
+ const program=gl.createProgram();
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,`
+ attribute vec3 pos, rgb; attribute float material;
+ uniform vec3 eye, forward, right, up;
+ varying vec3 color, world; varying float mat, depth;
+ void main(){
+  vec3 rel=pos-eye;
+  float z=dot(rel,forward);
+  vec2 xy=vec2(dot(rel,right)*1.12,dot(rel,up)*1.67);
+  vec2 pixels=vec2(192.,128.);
+  if(z>.3)xy=floor(xy/z*pixels+.5)/pixels*z;
+  gl_Position=vec4(xy,z*1.003-.37,z);
+  color=rgb;world=pos;mat=material;depth=z;
+ }`));
+ gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
+ precision mediump float;
+ varying vec3 color, world; varying float mat, depth;
+ uniform vec3 sky, tint; uniform float now;
+ float noise(vec2 v){return fract(sin(dot(v,vec2(12.99,34.29)))*127.1);}
+ void main(){
+  vec3 p=floor(world*9.)/9.;
+  float n=noise(floor(p.xz*9.)+floor(p.y*9.)*8.);
+  float detail=0.;
+  if(mat>.5) detail=(n-.5)*.10;
+  if(mat>1.5&&mat<2.5){
+   float row=floor(p.y*4.5);
+   float seam=min(fract(p.y*4.5),fract((p.x+p.z)*2.+mod(row,2.)*.5));
+   detail-=step(seam,.10)*.13;
+  }
+  if(mat>2.5&&mat<3.5)detail+=step(.62,fract((p.x+p.z*.4)*6.))*.08;
+  if(mat>4.5&&mat<5.5)detail+=step(.88,fract(p.z*2.+sin(p.x*1.4+now*.55)*.23))*n*.15;
+  if(mat>5.5)detail-=step(min(fract(p.z*3.),fract(p.x*2.+mod(floor(p.z*3.),2.)*.5)),.1)*.12;
+  float dither=(mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y)*2.,4.)-1.5)*.012;
+  vec3 lit=(color+detail)*tint;
+  lit=mix(lit,sky,clamp((depth-16.)/105.,0.,.58));
+  gl_FragColor=vec4(floor(clamp(lit+dither,0.,1.)*31.+.5)/31.,1.);
+ }`));
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
+ const buffer=gl.createBuffer();
+ gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+ for(const [name,size,offset] of [['pos',3,0],['rgb',3,12],['material',1,24]]){
+  const location=gl.getAttribLocation(program,name);
+  gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,size,gl.FLOAT,false,28,offset);
+ }
+ const uniforms=Object.fromEntries(['eye','forward','right','up','sky','tint','now'].map(name=>[name,gl.getUniformLocation(program,name)]));
+ gl.enable(gl.DEPTH_TEST);
+ return (vertices,view,sky,tint,now)=>{
+  gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  for(const [name,value] of Object.entries({...view,sky,tint}))gl.uniform3fv(uniforms[name],value);
+  gl.uniform1f(uniforms.now,now);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
+  gl.drawArrays(gl.TRIANGLES,0,vertices.length/7);
+ };
+}
+function drawMarker(x,y,z){
+ quad([x-.13,y,z],[x,y+.13,z],[x+.13,y,z],[x,y-.13,z],'#f6d78b');
+}
+const meshes={};
+function loop(now){
+ const dt=Math.min(.05,(now-last)/1000);
+ last=now;
+ cameraBasis=camera();
+ if(!dialog.open && !state.finished && !state.night){
+  move(dt);
+  if(active){
+   elapsed+=dt;
+   if(elapsed>=8){elapsed-=8;state.minutes+=10;save();update();}
+  }
+  if(state.minutes>=18*60)evening();
+ }
+ points=[];
+ if(!meshes[state.area]){scenery();meshes[state.area]=points;points=[];}
+ const area=place(), [x,z]=area.spot;
+ if(area.person)avatar(x,z,Math.PI*.85,0,true);
+ if(!state.night){drawMarker(x,(area.person?1.38:.45)+Math.sin(now/330)*.075,z);}
+ avatar(player.x,player.z,player.angle,player.walk);
+ const sky=state.night?[.25,.31,.43]:area.sky;
+ renderScene(meshes[state.area].concat(points),camera(),sky,state.night?[.64,.69,.86]:[1,1,1],now/1000);
+ const current=state.finished?'방학 마무리':state.night?'저녁 일기':near()?(area.person?area.person+(area.person==='언니'||area.person==='골목 아주머니'?'와 대화':'과 대화'):area.title+' 조사'):'주변 둘러보기';
+ if(current!==marker){marker=current;$('action').textContent='E · '+current;}
+ const edge=player.z>12.6?'front':player.z<2?'back':player.x>3.1?'right':player.x< -3.1?'left':'';
+ const destination=area.links[edge];
+ $('label').textContent=destination?'가는 길 · '+places[destination].name:'';
+ requestAnimationFrame(loop);
+}
+let renderScene;
+update();
+try{
+ if(!gl)throw Error('WebGL unavailable');
+ renderScene=initRenderer();
+ const activate=()=>{active=true;};
+ addEventListener('keydown',activate,{once:true});
+ addEventListener('pointerdown',activate,{once:true});
+ requestAnimationFrame(loop);
+ if(state.finished)ending();else if(state.night)evening();
+}catch(error){
+ console.error(error);
+ add(open('3D 화면을 열 수 없어'),'p','WebGL을 사용할 수 있는 브라우저에서 게임을 열어 줘.');
+}
 </script>
 </body>
 </html>
