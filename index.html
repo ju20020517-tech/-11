@@ -8,13 +8,29 @@
 :root{color-scheme:dark;font-family:system-ui,sans-serif;color:#fff4d6;background:#151e24}*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #f6bb53;outline-offset:3px}.game{position:relative;margin:auto;width:min(100vw,144dvh);height:min(100dvh,100vw / 1.35);overflow:hidden;background:#304854;touch-action:none}.scenery{position:absolute;inset:0;isolation:isolate;background:#34444e}
 .scenery .backdrop{position:absolute;inset:0;background-size:100% 100%}
 .scenery canvas{position:absolute;inset:0}
-.light{position:absolute;inset:0;pointer-events:none;background:
- radial-gradient(ellipse at var(--sun-x,68%) 4%,rgb(255 219 147 / var(--glow,.16)),transparent 61%),
- linear-gradient(180deg,transparent 22%,rgb(91 99 139 / var(--blue,.07))),
- radial-gradient(ellipse at 54% 46%,transparent 44%,rgb(39 25 52 / var(--edge,.23)));
-}
 .scenery{filter:brightness(var(--brightness,1)) saturate(var(--saturation,1))}
 canvas{position:relative;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;display:block}.top,.bottom{position:absolute;inset:16px 17px auto;display:flex;justify-content:space-between;gap:9px;pointer-events:none}.bottom{inset:auto 17px max(14px,env(safe-area-inset-bottom));align-items:end}.top>*,.bottom>*{pointer-events:auto}.note{margin:0;background:#263737eb;color:#fff0c9;border-left:4px solid #dba052;padding:9px 13px;box-shadow:3px 3px #141a1b8a;font-weight:800}.note small{display:block;color:#efcca0;font-weight:500}.menu{display:flex;gap:5px;align-items:start}.menu button,.action,.pad button{background:#293937ed;color:#fff3d3;padding:8px 12px;border:1px solid #c7b78e;border-radius:3px;box-shadow:2px 2px #121a1b85}.action{background:#6b4428ed}.hint{font-size:.8rem;background:#202a2bd9;padding:6px 8px}.pad{display:none;grid-template-columns:repeat(3,40px);gap:4px}.pad button{padding:7px}.pad [data-dir=up]{grid-column:2}.pad [data-dir=left]{grid-column:1}.label{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);margin:0;font-weight:800;font-size:.82rem;color:#fff0c8;text-shadow:1px 2px 2px #182024;pointer-events:none;white-space:nowrap}dialog{width:min(480px,calc(100% - 24px));border:2px solid #ad8854;background:#fff1ce;color:#33291d;border-radius:4px;padding:20px;box-shadow:6px 7px #272624a0}dialog::backdrop{background:#10182070}dialog h2{margin:0 0 8px;font-size:1.2rem}dialog p,dialog li{line-height:1.65}dialog button{background:#e8d6a9;color:#322718;border:1px solid #a48b65;border-radius:3px;padding:7px 11px;margin:3px 4px 0 0}dialog form{text-align:right}.map-list{list-style:none;padding:0}.map-list li{padding:5px 0;border-bottom:1px solid #cfb990}@media(pointer:coarse),(max-width:650px){.pad{display:grid}.hint{display:none}.top,.bottom{left:9px;right:9px}.note{font-size:.82rem}.menu button,.action{padding:7px;font-size:.8rem}.label{bottom:58px}}
+
+body{background:#101924}
+.note{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 10px;background:#fff0d6;color:#362b2b;border:1px solid #7e685a;border-radius:8px 6px 9px 5px;padding:8px 13px;box-shadow:0 2px #3c2e2a99,inset 0 0 0 2px #fff9e6}
+.note .sun{grid-row:span 2;color:#a45717;font-size:clamp(18px,3vw,29px);line-height:1}
+.note small{grid-column:2;color:#53423b;padding-top:3px;margin-top:3px;border-top:1px solid #c7ad92;font-weight:700}
+.menu{flex-direction:column;align-items:center;gap:6px}
+.menu .map-button{position:relative;padding:0;width:clamp(70px,12vw,133px);aspect-ratio:1;border-radius:50%;border:3px solid #f5e4c7;background:#41789b;box-shadow:0 2px 0 #344052,0 4px 11px #17273784;overflow:hidden}
+.map-button canvas{width:100%;height:100%}.map-button span{position:absolute;inset:auto 5px 7px;background:#233a51e8;color:#fff2d9;border-radius:4px;padding:1px;font-size:clamp(9px,1.3vw,12px);font-weight:700}
+.menu .journal-button{background:#fff0d5;color:#3b3541;border:1px solid #9c836b;border-radius:5px;padding:4px 10px;font-size:.82rem;font-weight:750}
+.action{border:1px solid #efddc5;background:#29354eea;border-radius:6px;box-shadow:inset 0 0 0 2px #29354e,0 2px 4px #19181a8c;padding:8px 13px;font-weight:750}
+.hint{border-radius:4px;background:#223145d9;color:#fff1db}
+dialog{border-radius:12px;border:1px solid #b19372;box-shadow:0 7px 25px #1b243880,inset 0 0 0 3px #fff8e5;background:#fff1d9}
+dialog::backdrop{background:#192a3c56}
+dialog[data-view=talk]{margin:auto auto max(28px,7dvh);width:min(680px,90vw);max-height:65dvh;border-radius:14px;background:#fff8e6;overflow:auto}
+dialog[data-view=talk]::backdrop{background:#151f290b}
+dialog[data-view=talk] h2{display:inline-block;background:#364664;color:#fff2d8;padding:3px 12px;border-radius:8px;font-size:.96rem}
+dialog[data-view=talk] #body p{margin:9px 0}
+dialog[data-view=journal]{width:min(710px,95vw);max-height:85dvh;background:linear-gradient(90deg,#fff2d9 49%,#ddc2a0 50%,#fff0d1 51%);border:5px solid #8c694e}
+.journal-pages{display:grid;grid-template-columns:1fr 1fr;gap:23px}.journal-pages img{width:100%;display:block;border:4px solid #fef8e3;transform:rotate(-2deg);box-shadow:0 2px 6px #725c4f52}.journal-pages ul{margin:0;padding-left:17px}.journal-pages li{padding-bottom:5px;border-bottom:1px solid #d9bea0}
+.map-content{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:center}.map-content canvas{background:#5489ab;border:2px solid #c09874;border-radius:9px}
+@media(max-width:550px){dialog[data-view=talk]{margin-bottom:12px}.journal-pages,.map-content{gap:10px}.note{padding:5px 7px}.action{padding:4px 7px}}
 </style>
 </head>
 <body>
@@ -22,16 +38,21 @@ canvas{position:relative;width:100%;height:100%;object-fit:fill;image-rendering:
 <div class="scenery" id="scenery">
   <canvas class="backdrop" id="backdrop" width="480" height="320" aria-hidden="true"></canvas>
   <canvas id="world" width="384" height="256" aria-label="픽셀 캐릭터가 움직이는 속초 마을"></canvas>
-  <div class="light" aria-hidden="true"></div>
 </div>
-<header class="top"><p class="note"><span id="date"></span><small id="where"></small></p><div class="menu"><button id="map">산책 지도</button><button id="journal">방학 일기</button></div></header>
+<header class="top">
+  <p class="note"><span class="sun" aria-hidden="true">☀</span><span id="date"></span><small id="where"></small></p>
+  <div class="menu">
+    <button class="map-button" id="map" aria-label="산책 지도"><canvas id="minimap" width="110" height="110" aria-hidden="true"></canvas><span id="map-place"></span></button>
+    <button class="journal-button" id="journal">방학 일기</button>
+  </div>
+</header>
 <p id="label" class="label"></p>
 <footer class="bottom">
   <span class="hint">방향키 / WASD 이동 · E 대화·조사 · J 일기</span>
   <div class="pad" aria-label="이동"><button data-dir="up" aria-label="위">▲</button><button data-dir="left" aria-label="왼쪽">◀</button><button data-dir="down" aria-label="아래">▼</button><button data-dir="right" aria-label="오른쪽">▶</button></div>
   <button class="action" id="action">E · 조사</button>
 </footer>
-<dialog id="dialog"><h2 id="title"></h2><div id="body"></div><form method="dialog"><button>닫기</button></form></dialog>
+<dialog id="dialog" aria-labelledby="title"><h2 id="title"></h2><div id="body"></div><form method="dialog"><button>닫기</button></form></dialog>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -67,24 +88,65 @@ function timeText(){
 }
 function update(){
  $('date').textContent='2015년 8월 '+(5+state.day)+'일 ('+['목','금','토'][state.day-1]+')';
- $('where').textContent=timeText()+' · '+place().name;
+ $('where').textContent=timeText();
+ $('map-place').textContent=place().name;
+ drawMap($('minimap'),true);
 }
-function open(title){
+function open(title,view='talk'){
+ dialog.dataset.view=view;
  held.clear(); $('title').textContent=title; $('body').replaceChildren();
  if(!dialog.open) dialog.showModal();
  return $('body');
 }
 const add=(target,tag,content)=>{const el=document.createElement(tag);el.textContent=content;target.append(el);return el};
+const mapPins={home:[29,72],alley:[52,58],lake:[66,29],school:[81,69]};
+function drawMap(surface,compact=false){
+ const pen=surface.getContext('2d');
+ pen.save();
+ pen.scale(surface.width/110,surface.height/110);
+ pen.fillStyle='#528ab2';pen.fillRect(0,0,110,110);
+ const polygon=(shape,color)=>{pen.fillStyle=color;pen.beginPath();for(const [x,y] of shape)pen.lineTo(x,y);pen.closePath();pen.fill();};
+ polygon([[0,0],[54,0],[68,13],[78,24],[71,38],[58,37],[48,49],[65,55],[86,45],[110,36],[110,110],[0,110]],'#97a385');
+ polygon([[0,0],[43,0],[47,20],[26,39],[32,55],[11,69],[0,62]],'#668767');
+ polygon([[0,90],[34,83],[52,87],[64,110],[0,110]],'#7c916d');
+ pen.lineCap='round';pen.strokeStyle='#f6e6c7';pen.lineWidth=3;
+ for(const [id,anchor] of Object.entries(mapPins)){
+  for(const dest of Object.values(places[id].links)){
+   pen.beginPath();pen.moveTo(...anchor);pen.lineTo(...mapPins[dest]);pen.stroke();
+  }
+ }
+ for(const [id,[x,y]] of Object.entries(mapPins)){
+  pen.fillStyle=id===state.area?'#c94e43':'#fff4cf';
+  pen.beginPath();pen.arc(x,y,id===state.area?4:2.3,0,7);pen.fill();
+  if(id===state.area){pen.strokeStyle='#fff1d5';pen.lineWidth=1.2;pen.stroke();}
+ }
+ pen.fillStyle='#fff9e6';pen.font='bold 9px sans-serif';pen.fillText('N',51,13);
+ if(!compact){
+  pen.font='7px sans-serif';
+  pen.fillText('청초호',76,29);
+ }
+ pen.restore();
+}
 function journal(){
- const body=open('방학 일기');
- if(!state.entries.length){add(body,'p','아직 빈 페이지다. 오늘 처음 만난 풍경을 적어 보자.');return;}
- const list=add(body,'ul','');
- for(const item of state.entries) add(list,'li','8월 '+(item.day+5)+'일 · '+item.title+' — '+item.story);
+ const body=open('방학 일기','journal');
+ const pages=add(body,'div','');pages.className='journal-pages';
+ const memory=state.entries.at(-1);
+ const image=add(pages,'img','');
+ image.alt='속초 산책 풍경';
+ const visited=memory?.id.replace(/^(visit|event)-/,'');
+ const area=Object.hasOwn(places,visited)?visited:state.area;
+ image.src='art/painted/'+area+'.webp';
+ if(!memory){add(pages,'p','아직 빈 페이지다. 오늘 처음 만난 풍경을 적어 보자.');return;}
+ const list=add(pages,'ul','');
+ for(const item of state.entries)add(list,'li','8월 '+(item.day+5)+'일 · '+item.title+' — '+item.story);
 }
 function map(){
- const body=open('속초 산책 지도');
- const list=add(body,'ul','');list.className='map-list';
- for(const [id,area] of Object.entries(places)) add(list,'li',(id===state.area?'● ':'○ ')+area.name);
+ const body=open('속초 산책 지도','map');
+ const layout=add(body,'div','');layout.className='map-content';
+ const surface=add(layout,'canvas','');surface.width=220;surface.height=220;surface.setAttribute('aria-hidden','true');
+ drawMap(surface);
+ const list=add(layout,'ul','');list.className='map-list';
+ for(const [id,area] of Object.entries(places))add(list,'li',(id===state.area?'● ':'○ ')+area.name);
  const exits=Object.entries(place().links).map(([side,id])=>({front:'안쪽 길',back:'입구 쪽',right:'오른쪽 길',left:'왼쪽 길'}[side]+' · '+places[id].name));
  add(body,'p',exits.join(' / '));
 }
@@ -195,7 +257,8 @@ const shots={
 const backdrop=$('backdrop');
 const backgroundCtx=backdrop.getContext('2d');
 const artCache=new Map();
-const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const waterBounds={alley:[.75,.45,.90,.53],lake:[.78,.48,.99,.54],'lake-path':[.83,.53,.99,.58]};
+const waterPoints=new Map();
 let appliedShot='', lightingKey='';
 
 function prepareArt(key){
@@ -208,21 +271,28 @@ function prepareArt(key){
   paint.imageSmoothingQuality='high';
   paint.drawImage(img,0,0,pixels.width,pixels.height);
   const data=paint.getImageData(0,0,pixels.width,pixels.height);
+  const highlights=[];
+  const region=waterBounds[key];
   for(let y=0;y<pixels.height;y++){
    for(let x=0;x<pixels.width;x++){
     const i=(y*pixels.width+x)*4;
     const [r,g,b]=[data.data[i],data.data[i+1],data.data[i+2]];
     const luma=.21*r+.72*g+.07*b;
-    const shadow=Math.max(0,1-luma/145);
-    const sun=Math.max(0,(luma-120)/135);
-    const dither=(bayer[(y%4)*4+x%4]-7.5)*.39;
-    data.data[i]=8*Math.round((r*.92+luma*.08+sun*10+dither)/8);
-    data.data[i+1]=8*Math.round((g*.92+luma*.08+sun*3+dither)/8);
-    data.data[i+2]=8*Math.round((b*.92+luma*.08+shadow*10-sun*7+dither)/8);
+    const sun=Math.max(0,(luma-92)/163);
+    const grade=(channel,warm)=>6*Math.round((luma+(channel-luma)*1.035+sun*warm+3)/6);
+    data.data[i]=grade(r,7);
+    data.data[i+1]=grade(g,5);
+    data.data[i+2]=grade(b,1);
+    if(region && x%5===0 && y%3===0 && b>r+17 && b>g+2 &&
+       x/pixels.width>=region[0] && x/pixels.width<=region[2] &&
+       y/pixels.height>=region[1] && y/pixels.height<=region[3]){
+     highlights.push([x/pixels.width,y/pixels.height,(x*37+y*13)%53]);
+    }
    }
   }
   paint.putImageData(data,0,0);
   artCache.set(key,pixels);
+  waterPoints.set(key,highlights);
  };
  img.src='art/painted/'+key+'.webp';
 }
@@ -233,14 +303,9 @@ function updateLighting(){
  if(key===lightingKey)return;
  lightingKey=key;
  const dusk=Math.max(0,Math.min(1,(state.minutes-870)/210));
- const indoor=state.area==='home'&&backdrop.dataset.shot==='home-path';
  const style=$('scenery').style;
- style.setProperty('--sun-x',state.area==='lake'?'78%':'62%');
- style.setProperty('--glow',String((indoor?.08:.17)+dusk*.20));
- style.setProperty('--blue',String(.055+dusk*.12));
- style.setProperty('--edge',String(.18+dusk*.23));
- style.setProperty('--brightness',String(1-dusk*.18-(state.night?.10:0)));
- style.setProperty('--saturation',String(1-dusk*.13));
+ style.setProperty('--brightness',String(1-dusk*.10-(state.night?.13:0)));
+ style.setProperty('--saturation',String(1-dusk*.08));
 }
 function stage(){
  const index=player.z>8?1:0;
@@ -253,6 +318,19 @@ function stage(){
  }
  updateLighting();
  return {index,layout:shots[state.area][index]};
+}
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function drawWater(now){
+ const points=waterPoints.get(appliedShot);
+ if(!points?.length||reducedMotion.matches)return;
+ ctx.fillStyle='#fff0c6';
+ for(const [x,y,phase] of points){
+  const flicker=Math.max(0,Math.sin(now*.0023+phase))**10;
+  if(flicker<.35)continue;
+  ctx.globalAlpha=flicker*(phase%3===0?.34:.19);
+  ctx.fillRect(Math.round(x*canvas.width),Math.round(y*canvas.height),phase%3===0?2:1,1);
+ }
+ ctx.globalAlpha=1;
 }
 const atlas=new Image();
 atlas.src='art/characters.png';
@@ -304,6 +382,7 @@ function loop(now){
  }
  const shot=stage();
  ctx.clearRect(0,0,canvas.width,canvas.height);
+ drawWater(now);
  const area=place(), [x,z]=area.spot;
  const actors=[{x:player.x,z:player.z,isPlayer:true}];
  if(shot.index===0&&!state.night)actors.push({x,z});
