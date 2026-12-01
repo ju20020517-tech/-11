@@ -5,13 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>속초, 그해 여름</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#fff4d6;background:#151e24}*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #f6bb53;outline-offset:3px}.game{position:relative;margin:auto;width:min(100vw,144dvh);height:min(100dvh,100vw / 1.35);overflow:hidden;background:#304854;touch-action:none}.backdrop{position:absolute;inset:0;background-position:center;background-size:100% 100%;background-color:#34444e}.backdrop.night{filter:brightness(.67) saturate(.72)}canvas{position:relative;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;display:block}.top,.bottom{position:absolute;inset:16px 17px auto;display:flex;justify-content:space-between;gap:9px;pointer-events:none}.bottom{inset:auto 17px max(14px,env(safe-area-inset-bottom));align-items:end}.top>*,.bottom>*{pointer-events:auto}.note{margin:0;background:#263737eb;color:#fff0c9;border-left:4px solid #dba052;padding:9px 13px;box-shadow:3px 3px #141a1b8a;font-weight:800}.note small{display:block;color:#efcca0;font-weight:500}.menu{display:flex;gap:5px;align-items:start}.menu button,.action,.pad button{background:#293937ed;color:#fff3d3;padding:8px 12px;border:1px solid #c7b78e;border-radius:3px;box-shadow:2px 2px #121a1b85}.action{background:#6b4428ed}.hint{font-size:.8rem;background:#202a2bd9;padding:6px 8px}.pad{display:none;grid-template-columns:repeat(3,40px);gap:4px}.pad button{padding:7px}.pad [data-dir=up]{grid-column:2}.pad [data-dir=left]{grid-column:1}.label{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);margin:0;font-weight:800;font-size:.82rem;color:#fff0c8;text-shadow:1px 2px 2px #182024;pointer-events:none;white-space:nowrap}dialog{width:min(480px,calc(100% - 24px));border:2px solid #ad8854;background:#fff1ce;color:#33291d;border-radius:4px;padding:20px;box-shadow:6px 7px #272624a0}dialog::backdrop{background:#10182070}dialog h2{margin:0 0 8px;font-size:1.2rem}dialog p,dialog li{line-height:1.65}dialog button{background:#e8d6a9;color:#322718;border:1px solid #a48b65;border-radius:3px;padding:7px 11px;margin:3px 4px 0 0}dialog form{text-align:right}.map-list{list-style:none;padding:0}.map-list li{padding:5px 0;border-bottom:1px solid #cfb990}@media(pointer:coarse),(max-width:650px){.pad{display:grid}.hint{display:none}.top,.bottom{left:9px;right:9px}.note{font-size:.82rem}.menu button,.action{padding:7px;font-size:.8rem}.label{bottom:58px}}
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#fff4d6;background:#151e24}*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #f6bb53;outline-offset:3px}.game{position:relative;margin:auto;width:min(100vw,144dvh);height:min(100dvh,100vw / 1.35);overflow:hidden;background:#304854;touch-action:none}.scenery{position:absolute;inset:0;isolation:isolate;background:#34444e}
+.scenery .backdrop{position:absolute;inset:0;background-size:100% 100%}
+.scenery canvas{position:absolute;inset:0}
+.light{position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(ellipse at var(--sun-x,68%) 4%,rgb(255 219 147 / var(--glow,.16)),transparent 61%),
+ linear-gradient(180deg,transparent 22%,rgb(91 99 139 / var(--blue,.07))),
+ radial-gradient(ellipse at 54% 46%,transparent 44%,rgb(39 25 52 / var(--edge,.23)));
+}
+.scenery{filter:brightness(var(--brightness,1)) saturate(var(--saturation,1))}
+canvas{position:relative;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;display:block}.top,.bottom{position:absolute;inset:16px 17px auto;display:flex;justify-content:space-between;gap:9px;pointer-events:none}.bottom{inset:auto 17px max(14px,env(safe-area-inset-bottom));align-items:end}.top>*,.bottom>*{pointer-events:auto}.note{margin:0;background:#263737eb;color:#fff0c9;border-left:4px solid #dba052;padding:9px 13px;box-shadow:3px 3px #141a1b8a;font-weight:800}.note small{display:block;color:#efcca0;font-weight:500}.menu{display:flex;gap:5px;align-items:start}.menu button,.action,.pad button{background:#293937ed;color:#fff3d3;padding:8px 12px;border:1px solid #c7b78e;border-radius:3px;box-shadow:2px 2px #121a1b85}.action{background:#6b4428ed}.hint{font-size:.8rem;background:#202a2bd9;padding:6px 8px}.pad{display:none;grid-template-columns:repeat(3,40px);gap:4px}.pad button{padding:7px}.pad [data-dir=up]{grid-column:2}.pad [data-dir=left]{grid-column:1}.label{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);margin:0;font-weight:800;font-size:.82rem;color:#fff0c8;text-shadow:1px 2px 2px #182024;pointer-events:none;white-space:nowrap}dialog{width:min(480px,calc(100% - 24px));border:2px solid #ad8854;background:#fff1ce;color:#33291d;border-radius:4px;padding:20px;box-shadow:6px 7px #272624a0}dialog::backdrop{background:#10182070}dialog h2{margin:0 0 8px;font-size:1.2rem}dialog p,dialog li{line-height:1.65}dialog button{background:#e8d6a9;color:#322718;border:1px solid #a48b65;border-radius:3px;padding:7px 11px;margin:3px 4px 0 0}dialog form{text-align:right}.map-list{list-style:none;padding:0}.map-list li{padding:5px 0;border-bottom:1px solid #cfb990}@media(pointer:coarse),(max-width:650px){.pad{display:grid}.hint{display:none}.top,.bottom{left:9px;right:9px}.note{font-size:.82rem}.menu button,.action{padding:7px;font-size:.8rem}.label{bottom:58px}}
 </style>
 </head>
 <body>
 <main class="game" aria-label="속초, 그해 여름">
-<div class="backdrop" id="backdrop" aria-hidden="true"></div>
-<canvas id="world" width="384" height="256" aria-label="픽셀 캐릭터가 움직이는 속초 마을"></canvas>
+<div class="scenery" id="scenery">
+  <canvas class="backdrop" id="backdrop" width="480" height="320" aria-hidden="true"></canvas>
+  <canvas id="world" width="384" height="256" aria-label="픽셀 캐릭터가 움직이는 속초 마을"></canvas>
+  <div class="light" aria-hidden="true"></div>
+</div>
 <header class="top"><p class="note"><span id="date"></span><small id="where"></small></p><div class="menu"><button id="map">산책 지도</button><button id="journal">방학 일기</button></div></header>
 <p id="label" class="label"></p>
 <footer class="bottom">
@@ -180,21 +192,66 @@ const shots={
  lake:[[.57,.47,.90,.20],[.46,.50,.90,.20]],
  school:[[.58,.55,.88,.31],[.60,.55,.90,.26]],
 };
-for(const id of Object.keys(shots)){
- for(const suffix of ['','-path']){
-  const preload=new Image();preload.src='art/painted/'+id+suffix+'.webp';
- }
+const backdrop=$('backdrop');
+const backgroundCtx=backdrop.getContext('2d');
+const artCache=new Map();
+const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+let appliedShot='', lightingKey='';
+
+function prepareArt(key){
+ const img=new Image();
+ img.onload=()=>{
+  const pixels=document.createElement('canvas');
+  pixels.width=backdrop.width;
+  pixels.height=backdrop.height;
+  const paint=pixels.getContext('2d',{willReadFrequently:true});
+  paint.imageSmoothingQuality='high';
+  paint.drawImage(img,0,0,pixels.width,pixels.height);
+  const data=paint.getImageData(0,0,pixels.width,pixels.height);
+  for(let y=0;y<pixels.height;y++){
+   for(let x=0;x<pixels.width;x++){
+    const i=(y*pixels.width+x)*4;
+    const [r,g,b]=[data.data[i],data.data[i+1],data.data[i+2]];
+    const luma=.21*r+.72*g+.07*b;
+    const shadow=Math.max(0,1-luma/145);
+    const sun=Math.max(0,(luma-120)/135);
+    const dither=(bayer[(y%4)*4+x%4]-7.5)*.39;
+    data.data[i]=8*Math.round((r*.92+luma*.08+sun*10+dither)/8);
+    data.data[i+1]=8*Math.round((g*.92+luma*.08+sun*3+dither)/8);
+    data.data[i+2]=8*Math.round((b*.92+luma*.08+shadow*10-sun*7+dither)/8);
+   }
+  }
+  paint.putImageData(data,0,0);
+  artCache.set(key,pixels);
+ };
+ img.src='art/painted/'+key+'.webp';
+}
+for(const id of Object.keys(shots))for(const suffix of ['','-path'])prepareArt(id+suffix);
+
+function updateLighting(){
+ const key=state.area+':'+state.minutes+':'+state.night;
+ if(key===lightingKey)return;
+ lightingKey=key;
+ const dusk=Math.max(0,Math.min(1,(state.minutes-870)/210));
+ const indoor=state.area==='home'&&backdrop.dataset.shot==='home-path';
+ const style=$('scenery').style;
+ style.setProperty('--sun-x',state.area==='lake'?'78%':'62%');
+ style.setProperty('--glow',String((indoor?.08:.17)+dusk*.20));
+ style.setProperty('--blue',String(.055+dusk*.12));
+ style.setProperty('--edge',String(.18+dusk*.23));
+ style.setProperty('--brightness',String(1-dusk*.18-(state.night?.10:0)));
+ style.setProperty('--saturation',String(1-dusk*.13));
 }
 function stage(){
  const index=player.z>8?1:0;
  const secondAsset=state.area==='home'?!index:index;
  const key=state.area+(secondAsset?'-path':'');
- const backdrop=$('backdrop');
- if(backdrop.dataset.shot!==key){
-  backdrop.dataset.shot=key;
-  backdrop.style.backgroundImage='url("art/painted/'+key+'.webp")';
+ if(appliedShot!==key&&artCache.has(key)){
+  backgroundCtx.drawImage(artCache.get(key),0,0);
+  backdrop.dataset.shot=appliedShot=key;
+  lightingKey='';
  }
- backdrop.classList.toggle('night',state.night);
+ updateLighting();
  return {index,layout:shots[state.area][index]};
 }
 const atlas=new Image();
@@ -220,7 +277,6 @@ function drawActor(x,z,shot,row,col,npc){
  ctx.fill();
  if(atlas.complete&&atlas.naturalWidth){
   ctx.save();
-  if(state.night)ctx.filter='brightness(.72) saturate(.8)';
   ctx.drawImage(atlas,col*30,row*58,30,58,Math.round(ground.x-width/2),ground.y-height,width,height);
   ctx.restore();
  }
