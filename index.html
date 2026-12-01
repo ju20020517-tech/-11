@@ -11,7 +11,7 @@
 <body>
 <main class="game" aria-label="속초, 그해 여름">
 <div class="backdrop" id="backdrop" aria-hidden="true"></div>
-<canvas id="world" width="384" height="256" aria-label="저해상도 3D 속초 마을"></canvas>
+<canvas id="world" width="384" height="256" aria-label="픽셀 캐릭터가 움직이는 속초 마을"></canvas>
 <header class="top"><p class="note"><span id="date"></span><small id="where"></small></p><div class="menu"><button id="map">산책 지도</button><button id="journal">방학 일기</button></div></header>
 <p id="label" class="label"></p>
 <footer class="bottom">
@@ -24,16 +24,17 @@
 <script>
 const $ = id => document.getElementById(id);
 const canvas = $('world');
-const gl = canvas.getContext('webgl',{antialias:false,alpha:true});
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
 const dialog = $('dialog');
 const keys = new Map(Object.entries({arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}));
 const held = new Set();
 const storage = 'sokcho-3d-summer-v1';
 const places = {
- home:{name:'교동 우리 집',sky:[.48,.66,.77],ground:'#a69477',camera:[4,5,-9],visit:'아침마다 베란다에서 설악산이 보였다.',spot:[-2,4],person:'언니',title:'베란다의 바람',story:'“산책 갈 거면 모자 챙겨. 해 지기 전에 와서 수박 먹자.”',links:{front:'alley'}},
- alley:{name:'청호동 골목',sky:[.44,.66,.83],ground:'#8c8581',camera:[.5,5,-9],visit:'돌담을 따라 내려가니 파란 지붕 너머로 바다가 나타났다.',spot:[-2.65,5.4],person:'골목 아주머니',title:'갯배 이야기',story:'“저 아래서 갯배를 탈 수 있어. 바람이 잠잠할 땐 물에 산 그림자가 비친단다.”',links:{back:'home',front:'lake',right:'school'}},
- lake:{name:'청초호 산책로',sky:[.46,.68,.84],ground:'#ac856d',camera:[-4,5,-9],visit:'난간에 기대어 청초호에 비친 산을 바라봤다.',spot:[1.9,6.6],title:'빨간 다리',story:'물 위로 햇빛이 잘게 부서졌다. 빨간 다리 아래로 작은 배가 지나갔다.',links:{back:'alley'}},
- school:{name:'학교 운동장',sky:[.5,.7,.84],ground:'#b49870',camera:[4,6,-10],visit:'운동장의 모래 위에 발자국을 남겼다.',spot:[-2.8,6.8],person:'친구 지연',title:'등나무 그늘',story:'“여기 앉아. 매점에서 산 소다맛 얼음과자, 반씩 먹자.”',links:{left:'alley'}},
+ home:{name:'교동 우리 집',visit:'아침마다 베란다에서 설악산이 보였다.',spot:[-2,4],person:'언니',title:'베란다의 바람',story:'“산책 갈 거면 모자 챙겨. 해 지기 전에 와서 수박 먹자.”',links:{front:'alley'}},
+ alley:{name:'청호동 골목',visit:'돌담을 따라 내려가니 파란 지붕 너머로 바다가 나타났다.',spot:[-2.65,5.4],person:'골목 아주머니',title:'갯배 이야기',story:'“저 아래서 갯배를 탈 수 있어. 바람이 잠잠할 땐 물에 산 그림자가 비친단다.”',links:{back:'home',front:'lake',right:'school'}},
+ lake:{name:'청초호 산책로',visit:'난간에 기대어 청초호에 비친 산을 바라봤다.',spot:[1.9,6.6],title:'빨간 다리',story:'물 위로 햇빛이 잘게 부서졌다. 빨간 다리 아래로 작은 배가 지나갔다.',links:{back:'alley'}},
+ school:{name:'학교 운동장',visit:'운동장의 모래 위에 발자국을 남겼다.',spot:[-2.8,6.8],person:'친구 지연',title:'등나무 그늘',story:'“여기 앉아. 매점에서 산 소다맛 얼음과자, 반씩 먹자.”',links:{left:'alley'}},
 };
 const fresh = () => ({day:1,area:'home',minutes:9*60,entries:[],night:false,finished:false});
 let state = fresh();
@@ -162,8 +163,7 @@ function move(dt){
  const horizontal=+dirs.has('right')-dirs.has('left');
  const vertical=+dirs.has('up')-dirs.has('down');
  if(!horizontal&&!vertical){player.walk=0;return;}
- const {right,forward}=cameraBasis;
- const dx=horizontal*right[0]+vertical*forward[0],dz=horizontal*right[2]+vertical*forward[2];
+ const dx=horizontal,dz=vertical;
  const length=Math.hypot(dx,dz);
  const x=player.x+dt*dx/length*3.9,z=player.z+dt*dz/length*3.9;
  const edge=z>bounds.front?'front':z<bounds.back?'back':x>bounds.right?'right':x<bounds.left?'left':'';
@@ -173,41 +173,6 @@ function move(dt){
  player.z=Math.min(bounds.front,Math.max(bounds.back,z));
  player.angle=Math.atan2(dx,dz);player.walk+=dt*11;
 }
-const hex=color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255);
-let points=[];
-function quad(a,b,c,d,color,material=0){
- const rgb=hex(color);
- for(const v of [a,b,c,a,c,d]) points.push(...v,...rgb,material);
-}
-function box(x,y,z,w,h,d,colors,material=0,angle=0){
- const p=(a,b,c)=>[x+a*Math.cos(angle)+c*Math.sin(angle),y+b,z-a*Math.sin(angle)+c*Math.cos(angle)];
- const a=p(-w/2,0,-d/2),b=p(w/2,0,-d/2),c=p(w/2,0,d/2),e=p(-w/2,0,d/2);
- const f=p(-w/2,h,-d/2),g=p(w/2,h,-d/2),i=p(w/2,h,d/2),j=p(-w/2,h,d/2);
- const [front,side=front,top=front]=colors;
- quad(a,b,g,f,front,material);quad(b,c,i,g,side,material);quad(c,e,j,i,front,material);quad(e,a,f,j,side,material);quad(f,g,i,j,top,material);
-}
-function floor(x,z,w,d,color,y=0,material=1){quad([x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],color,material);}
-function avatar(x,z,angle,walk,npc=false){
- const f=(dx,y,dz,w,h,d,colors)=>box(x+dx*Math.cos(angle)+dz*Math.sin(angle),y,z-dx*Math.sin(angle)+dz*Math.cos(angle),w,h,d,colors,0,angle);
- const swing=Math.sin(walk)*.13;
- floor(x,z,.55,.31,'#50483e',.018,7);
- for(const side of [-1,1]){
-  f(side*.105,.09,side*swing,.145,.31,.15,['#b98061','#98694f','#ddaa83']);
-  f(side*.105,.022,side*swing+.035,.17,.11,.24,['#424c64','#30384c','#d6cabb']);
-  f(side*.262,.45,-side*swing,.12,.27,.13,['#c58f6f','#9e7059','#e0ab82']);
- }
- f(0,.31,0,.36,.19,.23,npc?['#6b5575','#584561']:['#42536e','#354258']);
- f(0,.49,0,.42,.29,.23,npc?['#b0869d','#875b75','#c798ae']:['#e3d9c3','#bcb39f','#f4e8ce']);
- f(0,.78,0,.36,.32,.33,['#be8a63','#a57656','#d9a781']);
- f(0,.9,-.028,.43,.25,.39,npc?['#69635e','#4f4b48','#807973']:['#4b3729','#372a23','#644738']);
- if(!npc) f(-.135,.4,-.16,.22,.18,.105,['#a48a62','#7c664b','#d7b987']);
-}
-const cameraBasis={
- eye:[0,2.6,-6],
- forward:[0,0,1],
- right:[1,0,0],
- up:[0,1,0],
-};
 // Each shot has its own ground-plane vanishing point and walkway width.
 const shots={
  home:[[.53,.40,.91,.19],[.75,.48,.88,.19]],
@@ -232,90 +197,43 @@ function stage(){
  backdrop.classList.toggle('night',state.night);
  return {index,layout:shots[state.area][index]};
 }
-function actorPosition(x,z,shot){
+const atlas=new Image();
+atlas.src='art/characters.png';
+const npcColumns={home:0,alley:1,school:2};
+function groundPoint(x,z,shot){
  const [center,horizon,foreground,width]=shot.layout;
  const depth=Math.max(0,Math.min(1,(z-(shot.index?7:0))/8.5));
  const scale=1-depth*.55;
- const screenX=center+(x/4.2)*width*scale;
- const screenY=foreground+(horizon-foreground)*depth;
- const distance=6.9/scale;
- return [(screenX*2-1)*distance/1.12,2.6+(1-screenY*2)*distance/1.67,distance-6];
-}
-function placeGeometry(x,z,shot,draw){
- const start=points.length;
- draw();
- const [tx,ty,tz]=actorPosition(x,z,shot);
- for(let i=start;i<points.length;i+=7){
-  points[i]+=tx;
-  points[i+1]+=ty;
-  points[i+2]+=tz;
- }
-}
-function initRenderer(){
- const shader=(type,code)=>{
-  const result=gl.createShader(type);gl.shaderSource(result,code);gl.compileShader(result);
-  if(!gl.getShaderParameter(result,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(result));
-  return result;
- };
- const program=gl.createProgram();
- gl.attachShader(program,shader(gl.VERTEX_SHADER,`
- attribute vec3 pos, rgb; attribute float material;
- uniform vec3 eye, forward, right, up;
- varying vec3 color, world; varying float mat, depth;
- void main(){
-  vec3 rel=pos-eye;
-  float z=dot(rel,forward);
-  vec2 xy=vec2(dot(rel,right)*1.12,dot(rel,up)*1.67);
-  vec2 pixels=vec2(192.,128.);
-  if(z>.3)xy=floor(xy/z*pixels+.5)/pixels*z;
-  gl_Position=vec4(xy,z*1.003-.37,z);
-  color=rgb;world=pos;mat=material;depth=z;
- }`));
- gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
- precision mediump float;
- varying vec3 color, world; varying float mat, depth;
- uniform vec3 sky, tint; uniform float now;
- float noise(vec2 v){return fract(sin(dot(v,vec2(12.99,34.29)))*127.1);}
- void main(){
-  vec3 p=floor(world*9.)/9.;
-  float n=noise(floor(p.xz*9.)+floor(p.y*9.)*8.);
-  float detail=0.;
-  if(mat>.5) detail=(n-.5)*.10;
-  if(mat>1.5&&mat<2.5){
-   float row=floor(p.y*4.5);
-   float seam=min(fract(p.y*4.5),fract((p.x+p.z)*2.+mod(row,2.)*.5));
-   detail-=step(seam,.10)*.13;
-  }
-  if(mat>2.5&&mat<3.5)detail+=step(.62,fract((p.x+p.z*.4)*6.))*.08;
-  if(mat>4.5&&mat<5.5)detail+=step(.88,fract(p.z*2.+sin(p.x*1.4+now*.55)*.23))*n*.15;
-  if(mat>5.5)detail-=step(min(fract(p.z*3.),fract(p.x*2.+mod(floor(p.z*3.),2.)*.5)),.1)*.12;
-  float dither=(mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y)*2.,4.)-1.5)*.012;
-  vec3 lit=(color+detail)*tint;
-  lit=mix(lit,sky,clamp((depth-16.)/105.,0.,.58));
-  float opacity=mat>6.5?.36:1.;
-  gl_FragColor=vec4(floor(clamp(lit+dither,0.,1.)*31.+.5)/31.*opacity,opacity);
- }`));
- gl.linkProgram(program);
- if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
- gl.useProgram(program);
- const buffer=gl.createBuffer();
- gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
- for(const [name,size,offset] of [['pos',3,0],['rgb',3,12],['material',1,24]]){
-  const location=gl.getAttribLocation(program,name);
-  gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,size,gl.FLOAT,false,28,offset);
- }
- const uniforms=Object.fromEntries(['eye','forward','right','up','sky','tint','now'].map(name=>[name,gl.getUniformLocation(program,name)]));
- gl.enable(gl.DEPTH_TEST);
- return (vertices,view,sky,tint,now)=>{
-  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  for(const [name,value] of Object.entries({...view,sky,tint}))gl.uniform3fv(uniforms[name],value);
-  gl.uniform1f(uniforms.now,now);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
-  gl.drawArrays(gl.TRIANGLES,0,vertices.length/7);
+ return {
+  x:Math.round((center+x/4.2*width*scale)*canvas.width),
+  y:Math.round((foreground+(horizon-foreground)*depth)*canvas.height),
+  scale,
  };
 }
-function drawMarker(x,y,z){
- quad([x-.13,y,z],[x,y+.13,z],[x+.13,y,z],[x,y-.13,z],'#f6d78b');
+function drawActor(x,z,shot,row,col,npc){
+ const ground=groundPoint(x,z,shot);
+ const height=Math.round((npc?48:60)*ground.scale);
+ const width=Math.round(height*30/58);
+ ctx.fillStyle='#29213762';
+ ctx.beginPath();
+ ctx.ellipse(ground.x,ground.y,Math.max(3,width*.32),Math.max(1,width*.12),0,0,Math.PI*2);
+ ctx.fill();
+ if(atlas.complete&&atlas.naturalWidth){
+  ctx.save();
+  if(state.night)ctx.filter='brightness(.72) saturate(.8)';
+  ctx.drawImage(atlas,col*30,row*58,30,58,Math.round(ground.x-width/2),ground.y-height,width,height);
+  ctx.restore();
+ }
+ return {...ground,height};
+}
+function drawMarker(x,y,now){
+ const lift=Math.round(Math.sin(now/220)*2);
+ ctx.fillStyle='#302638';
+ ctx.fillRect(x-6,y-4+lift,12,8);
+ ctx.fillStyle='#fff2cc';
+ ctx.fillRect(x-5,y-3+lift,10,6);
+ ctx.fillStyle='#5b4538';
+ for(const offset of [-3,0,3])ctx.fillRect(x+offset,y+lift,1,1);
 }
 function loop(now){
  const dt=Math.min(.05,(now-last)/1000);
@@ -329,16 +247,24 @@ function loop(now){
   if(state.minutes>=18*60)evening();
  }
  const shot=stage();
- points=[];
+ ctx.clearRect(0,0,canvas.width,canvas.height);
  const area=place(), [x,z]=area.spot;
- if(shot.index===0){
-  placeGeometry(x,z,shot,()=>{
-   if(area.person)avatar(0,0,Math.PI*.85,0,true);
-   if(!state.night)drawMarker(0,(area.person?1.38:.45)+Math.sin(now/330)*.075,0);
-  });
+ const actors=[{x:player.x,z:player.z,isPlayer:true}];
+ if(shot.index===0&&!state.night)actors.push({x,z});
+ actors.sort((a,b)=>b.z-a.z);
+ for(const actor of actors){
+  if(actor.isPlayer){
+   const direction=Math.abs(Math.sin(player.angle))>.71?(player.angle<0?2:3):(Math.cos(player.angle)>0?1:0);
+   const frame=player.walk?[0,1,0,2][Math.floor(player.walk*.65)%4]:0;
+   drawActor(actor.x,actor.z,shot,direction,frame,false);
+  }else if(area.person){
+   const ground=drawActor(actor.x,actor.z,shot,4,npcColumns[state.area],true);
+   drawMarker(ground.x,ground.y-ground.height-5,now);
+  }else{
+   const ground=groundPoint(actor.x,actor.z,shot);
+   drawMarker(ground.x,ground.y-7,now);
+  }
  }
- placeGeometry(player.x,player.z,shot,()=>avatar(0,0,player.angle,player.walk));
- renderScene(points,cameraBasis,area.sky,state.night?[.64,.69,.86]:[1,1,1],now/1000);
  const current=state.finished?'방학 마무리':state.night?'저녁 일기':near()?(area.person?area.person+(area.person==='언니'||area.person==='골목 아주머니'?'와 대화':'과 대화'):area.title+' 조사'):'주변 둘러보기';
  if(current!==marker){marker=current;$('action').textContent='E · '+current;}
  const edge=player.z>12.6?'front':player.z<2?'back':player.x>3.1?'right':player.x< -3.1?'left':'';
@@ -346,20 +272,12 @@ function loop(now){
  $('label').textContent=destination?'가는 길 · '+places[destination].name:'';
  requestAnimationFrame(loop);
 }
-let renderScene;
 update();
-try{
- if(!gl)throw Error('WebGL unavailable');
- renderScene=initRenderer();
- const activate=()=>{active=true;};
- addEventListener('keydown',activate,{once:true});
- addEventListener('pointerdown',activate,{once:true});
- requestAnimationFrame(loop);
- if(state.finished)ending();else if(state.night)evening();
-}catch(error){
- console.error(error);
- add(open('3D 화면을 열 수 없어'),'p','WebGL을 사용할 수 있는 브라우저에서 게임을 열어 줘.');
-}
+const activate=()=>{active=true;};
+addEventListener('keydown',activate,{once:true});
+addEventListener('pointerdown',activate,{once:true});
+requestAnimationFrame(loop);
+if(state.finished)ending();else if(state.night)evening();
 </script>
 </body>
 </html>
