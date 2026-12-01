@@ -31,6 +31,33 @@ dialog[data-view=journal]{width:min(710px,95vw);max-height:85dvh;background:line
 .journal-pages{display:grid;grid-template-columns:1fr 1fr;gap:23px}.journal-pages img{width:100%;display:block;border:4px solid #fef8e3;transform:rotate(-2deg);box-shadow:0 2px 6px #725c4f52}.journal-pages ul{margin:0;padding-left:17px}.journal-pages li{padding-bottom:5px;border-bottom:1px solid #d9bea0}
 .map-content{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:center}.map-content canvas{background:#5489ab;border:2px solid #c09874;border-radius:9px}
 @media(max-width:550px){dialog[data-view=talk]{margin-bottom:12px}.journal-pages,.map-content{gap:10px}.note{padding:5px 7px}.action{padding:4px 7px}}
+
+:root{--cream:#fff0d2;--ink:#392d29;--marine:#3b4268}
+.top,.bottom{left:clamp(10px,2vw,25px);right:clamp(10px,2vw,25px)}
+.note{position:relative;transform:rotate(-1deg);gap:0 8px;padding:7px 12px 8px 8px;font-family:"Gowun Batang","Noto Serif CJK KR",serif;font-size:clamp(12px,2.15vw,24px);background:repeating-linear-gradient(177deg,#faf0da 0 8px,#f7e9d2 9px 10px);box-shadow:0 3px 0 #43342d88,inset 0 0 0 2px #fff7e5}
+.note .sun{font-size:clamp(26px,4vw,51px);filter:drop-shadow(1px 2px #b9975a55);margin-left:-5px}
+.note small{text-align:center;font-size:.77em;letter-spacing:.04em}.note small span{color:#b56926;margin-left:.3em}
+.menu{position:relative;gap:5px}
+.menu .map-button{width:clamp(88px,17vw,207px);border-width:4px;border-color:#d9d0ae;box-shadow:0 0 0 1px #39425a,0 3px 0 #27344877,inset 0 0 0 2px #6c7289}
+.map-button span{inset:auto 12% 10%;background:#fff0d2;color:#302b36;font-size:clamp(9px,1.4vw,15px);border:1px solid #847465;line-height:1.4}
+.menu .journal-button{background:#fff0d2;border-radius:5px 4px 7px 4px;font-family:inherit;box-shadow:0 2px 0 #4b3e3b66}
+.action{display:flex;align-items:center;gap:.65em;padding:.45em .75em;color:#fff4db;border:1px solid #f1dec4;box-shadow:inset 0 0 0 2px #242433,0 2px 1px #241f2baa;border-radius:7px;background:#302d3ded;font-size:clamp(11px,1.5vw,19px)}
+.action kbd{display:grid;place-items:center;border-radius:50%;border:1px solid #b9aed2;color:#e2d5f3;width:1.6em;height:1.6em;font:inherit;font-weight:650}
+.hint{color:#fff0d8;background:#2b2b3ac9;font-size:clamp(9px,1.1vw,13px)}
+dialog[data-view=talk]{width:min(760px,91vw);padding:12px 18px 9px;border:1px solid #aba08b;background:#fff8e8}
+dialog[data-view=talk] h2{background:var(--marine);border:1px solid #a2a1b1;border-radius:12px;padding:2px 12px}
+dialog[data-view=talk] form button{padding:2px 8px;border:0;background:transparent;color:#43395d;font-size:1.2rem;box-shadow:none}
+dialog[data-view=map]{width:min(930px,95vw);padding:0;overflow:auto;border:2px solid #625771;border-radius:9px;background:#f8e9d0;box-shadow:0 3px 0 #292539,0 9px 30px #18233891}
+dialog[data-view=map] h2{margin:0;padding:8px 18px;background:#41416b;border-bottom:2px solid #cfb699;color:#fff2d8;letter-spacing:.08em;text-align:center}
+dialog[data-view=map] .map-content{grid-template-columns:minmax(116px,22%) 1fr;gap:0}
+.map-content img{width:100%;aspect-ratio:1.55;object-fit:cover;display:block}
+.map-content .map-list{margin:8px;padding:2px 6px;border:1px solid #a48873;box-shadow:0 0 0 2px #fbf1df}
+.map-content .map-list li{border-color:#cebda8;padding:3px}
+.map-content .map-list .selected{background:#504b72;color:#fff0cc;border-radius:2px}
+.map-route{padding:5px 12px;margin:0;color:#fff0d6;background:#41416b;font-size:.82rem}
+dialog[data-view=map] form{padding:0 8px 6px}
+dialog[data-view=journal] h2{font-family:"Gowun Batang","Noto Serif CJK KR",serif;color:#6c452f}
+@media(max-width:550px){.menu .map-button{border-width:2px}.menu .journal-button{font-size:10px;padding:3px 6px}.map-content .map-list{margin:4px;font-size:11px}.map-content img{min-height:120px}.note{padding:5px 8px 5px 6px}}
 </style>
 </head>
 <body>
@@ -40,7 +67,7 @@ dialog[data-view=journal]{width:min(710px,95vw);max-height:85dvh;background:line
   <canvas id="world" width="384" height="256" aria-label="픽셀 캐릭터가 움직이는 속초 마을"></canvas>
 </div>
 <header class="top">
-  <p class="note"><span class="sun" aria-hidden="true">☀</span><span id="date"></span><small id="where"></small></p>
+  <p class="note"><span class="sun" aria-hidden="true">🌻</span><span id="date"></span><small id="where"></small></p>
   <div class="menu">
     <button class="map-button" id="map" aria-label="산책 지도"><canvas id="minimap" width="110" height="110" aria-hidden="true"></canvas><span id="map-place"></span></button>
     <button class="journal-button" id="journal">방학 일기</button>
@@ -50,9 +77,9 @@ dialog[data-view=journal]{width:min(710px,95vw);max-height:85dvh;background:line
 <footer class="bottom">
   <span class="hint">방향키 / WASD 이동 · E 대화·조사 · J 일기</span>
   <div class="pad" aria-label="이동"><button data-dir="up" aria-label="위">▲</button><button data-dir="left" aria-label="왼쪽">◀</button><button data-dir="down" aria-label="아래">▼</button><button data-dir="right" aria-label="오른쪽">▶</button></div>
-  <button class="action" id="action">E · 조사</button>
+  <button class="action" id="action"><kbd aria-hidden="true">E</kbd><span id="action-text">조사하기 / 대화하기</span></button>
 </footer>
-<dialog id="dialog" aria-labelledby="title"><h2 id="title"></h2><div id="body"></div><form method="dialog"><button>닫기</button></form></dialog>
+<dialog id="dialog" aria-labelledby="title"><h2 id="title"></h2><div id="body"></div><form method="dialog"><button id="close-dialog" aria-label="닫기">닫기</button></form></dialog>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -88,12 +115,15 @@ function timeText(){
 }
 function update(){
  $('date').textContent='2015년 8월 '+(5+state.day)+'일 ('+['목','금','토'][state.day-1]+')';
- $('where').textContent=timeText();
+ const clock=$('where');
+ clock.textContent=timeText();
+ add(clock,'span',state.night?'☾':'☀').setAttribute('aria-hidden','true');
  $('map-place').textContent=place().name;
  drawMap($('minimap'),true);
 }
 function open(title,view='talk'){
  dialog.dataset.view=view;
+ $('close-dialog').textContent=view==='talk'?'▾':'닫기';
  held.clear(); $('title').textContent=title; $('body').replaceChildren();
  if(!dialog.open) dialog.showModal();
  return $('body');
@@ -109,7 +139,11 @@ function drawMap(surface,compact=false){
  polygon([[0,0],[54,0],[68,13],[78,24],[71,38],[58,37],[48,49],[65,55],[86,45],[110,36],[110,110],[0,110]],'#97a385');
  polygon([[0,0],[43,0],[47,20],[26,39],[32,55],[11,69],[0,62]],'#668767');
  polygon([[0,90],[34,83],[52,87],[64,110],[0,110]],'#7c916d');
- pen.lineCap='round';pen.strokeStyle='#f6e6c7';pen.lineWidth=3;
+ pen.lineCap='round';pen.strokeStyle='#d8caa8';pen.lineWidth=1.1;
+ for(const road of [[[2,76],[29,72],[40,89],[71,93],[94,82]],[[43,8],[42,34],[52,58],[55,85],[61,107]],[[65,57],[89,58],[102,48]],[[76,49],[81,69],[94,74],[107,69]],[[4,53],[23,48],[42,34]]]){
+  pen.beginPath();pen.moveTo(...road[0]);for(const point of road.slice(1))pen.lineTo(...point);pen.stroke();
+ }
+ pen.strokeStyle='#f6e6c7';pen.lineWidth=2.3;
  for(const [id,anchor] of Object.entries(mapPins)){
   for(const dest of Object.values(places[id].links)){
    pen.beginPath();pen.moveTo(...anchor);pen.lineTo(...mapPins[dest]);pen.stroke();
@@ -118,7 +152,10 @@ function drawMap(surface,compact=false){
  for(const [id,[x,y]] of Object.entries(mapPins)){
   pen.fillStyle=id===state.area?'#c94e43':'#fff4cf';
   pen.beginPath();pen.arc(x,y,id===state.area?4:2.3,0,7);pen.fill();
-  if(id===state.area){pen.strokeStyle='#fff1d5';pen.lineWidth=1.2;pen.stroke();}
+  if(id===state.area){
+   polygon([[x,y-9],[x-5,y+4],[x,y+2],[x+5,y+4]],'#fff3d8');
+   polygon([[x,y-6],[x-3,y+2],[x,y],[x+3,y+2]],'#c94e43');
+  }
  }
  pen.fillStyle='#fff9e6';pen.font='bold 9px sans-serif';pen.fillText('N',51,13);
  if(!compact){
@@ -143,12 +180,15 @@ function journal(){
 function map(){
  const body=open('속초 산책 지도','map');
  const layout=add(body,'div','');layout.className='map-content';
- const surface=add(layout,'canvas','');surface.width=220;surface.height=220;surface.setAttribute('aria-hidden','true');
- drawMap(surface);
  const list=add(layout,'ul','');list.className='map-list';
- for(const [id,area] of Object.entries(places))add(list,'li',(id===state.area?'● ':'○ ')+area.name);
+ for(const [id,area] of Object.entries(places)){
+  const item=add(list,'li',(id===state.area?'▶ ':'　')+area.name);
+  if(id===state.area){item.className='selected';item.setAttribute('aria-current','location');}
+ }
+ const image=add(layout,'img','');image.src='art/sokcho-map.webp';
+ image.alt='설악산과 청초호, 속초 해안이 담긴 그림 지도';
  const exits=Object.entries(place().links).map(([side,id])=>({front:'안쪽 길',back:'입구 쪽',right:'오른쪽 길',left:'왼쪽 길'}[side]+' · '+places[id].name));
- add(body,'p',exits.join(' / '));
+ add(body,'p',exits.join(' / ')).className='map-route';
 }
 $('journal').onclick=journal;$('map').onclick=map;
 function enter(id,side){
@@ -400,8 +440,8 @@ function loop(now){
    drawMarker(ground.x,ground.y-7,now);
   }
  }
- const current=state.finished?'방학 마무리':state.night?'저녁 일기':near()?(area.person?area.person+(area.person==='언니'||area.person==='골목 아주머니'?'와 대화':'과 대화'):area.title+' 조사'):'주변 둘러보기';
- if(current!==marker){marker=current;$('action').textContent='E · '+current;}
+ const current=state.finished?'방학 마무리':state.night?'저녁 일기':near()?(area.person?area.person+(area.person==='언니'||area.person==='골목 아주머니'?'와 대화':'과 대화'):area.title+' 조사'):'조사하기 / 대화하기';
+ if(current!==marker){marker=current;$('action-text').textContent=current;}
  const edge=player.z>12.6?'front':player.z<2?'back':player.x>3.1?'right':player.x< -3.1?'left':'';
  const destination=area.links[edge];
  $('label').textContent=destination?'가는 길 · '+places[destination].name:'';
